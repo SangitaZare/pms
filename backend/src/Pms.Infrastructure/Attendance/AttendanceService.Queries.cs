@@ -60,6 +60,46 @@ public partial class AttendanceService
         return new TimesheetDto($"{first:yyyy-MM}", rows, summary);
     }
 
+    public async Task<WeekSummaryDto> GetMyWeekAsync(CancellationToken ct = default)
+    {
+        var employee = await RequireActiveEmployeeAsync(ct);
+        await CloseStaleAsync(employee.Id, ct);
+
+        var today = Today;
+        var now = Now;
+        var monday = today.AddDays(-(((int)today.DayOfWeek + 6) % 7));
+        var friday = monday.AddDays(4);
+
+        var settings = await settingsProvider.GetAsync(ct);
+        var records = (await db.AttendanceRecords.AsNoTracking().Include(r => r.Breaks)
+                .Where(r => r.EmployeeId == employee.Id && r.WorkDate >= monday && r.WorkDate <= friday).ToListAsync(ct))
+            .ToDictionary(r => r.WorkDate);
+        var days = await DayContext.LoadAsync(db, monday, friday, [employee.Id], ct);
+
+        var rows = new List<WeekDayDto>();
+        for (var i = 0; i < 5; i++)
+        {
+            var date = monday.AddDays(i);
+            var facts = days.For(employee.Id, date);
+            records.TryGetValue(date, out var record);
+
+            // A day's target is the full day, half after a half-day leave, and nothing when it is off or before joining.
+            var target = date < employee.DateOfJoining || facts.NonWorkingDay || facts.FullDayLeave ? 0
+                : (int)Math.Ceiling(settings.RequiredWorkMinutes * (facts.HalfDayLeave ? 0.5 : 1.0));
+
+            var worked = record is null ? 0 : ToDayRow(record, now).WorkedMinutes ?? 0;
+            AttendanceStatus? status = record?.Status
+                ?? (facts.NonWorkingDay ? AttendanceStatus.HolidayWeekend
+                    : facts.FullDayLeave || facts.HalfDayLeave ? AttendanceStatus.OnLeave
+                    : date < today && date >= employee.DateOfJoining ? AttendanceStatus.Absent
+                    : null);
+
+            rows.Add(new WeekDayDto(date, worked, target, status, date == today, date > today));
+        }
+
+        return new WeekSummaryDto(monday, friday, rows, rows.Sum(r => r.WorkedMinutes), rows.Sum(r => r.TargetMinutes));
+    }
+
     public async Task<LiveAttendanceDto> GetLiveAsync(LiveAttendanceQuery query, CancellationToken ct = default)
     {
         await CloseStaleAsync(null, ct);

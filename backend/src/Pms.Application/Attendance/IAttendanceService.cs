@@ -17,6 +17,9 @@ public interface IAttendanceService
     /// <summary>The signed-in employee's month, as "yyyy-MM" (the current month when null).</summary>
     Task<TimesheetDto> GetMyTimesheetAsync(string? month, CancellationToken ct = default);
 
+    /// <summary>The current week, Monday to Friday: worked minutes per day against each day's target.</summary>
+    Task<WeekSummaryDto> GetMyWeekAsync(CancellationToken ct = default);
+
     // HR and Admin
     Task<LiveAttendanceDto> GetLiveAsync(LiveAttendanceQuery query, CancellationToken ct = default);
     Task<PagedResult<AttendanceReportRowDto>> GetReportAsync(AttendanceReportQuery query, CancellationToken ct = default);

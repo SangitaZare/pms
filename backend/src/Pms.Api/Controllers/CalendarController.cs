@@ -19,10 +19,11 @@ public class CalendarController(ICalendarService calendar) : ControllerBase
     public async Task<ActionResult<IReadOnlyList<CalendarItemDto>>> Get([FromQuery] CalendarQuery query, CancellationToken ct) =>
         Ok(await calendar.GetAsync(query, ct));
 
-    /// <summary>The next holidays and events, for the Upcoming list.</summary>
+    /// <summary>The next holidays and events, for the Upcoming list. Add kind=Holiday for holidays only.</summary>
     [HttpGet("upcoming")]
-    public async Task<ActionResult<IReadOnlyList<CalendarItemDto>>> Upcoming([FromQuery] int take = 5, CancellationToken ct = default) =>
-        Ok(await calendar.GetUpcomingAsync(take, ct));
+    public async Task<ActionResult<IReadOnlyList<CalendarItemDto>>> Upcoming(
+        [FromQuery] int take = 5, [FromQuery] CalendarItemKind? kind = null, CancellationToken ct = default) =>
+        Ok(await calendar.GetUpcomingAsync(take, kind, ct));
 
     /// <summary>Add a holiday or event. Everyone else is notified.</summary>
     [HttpPost("events")]

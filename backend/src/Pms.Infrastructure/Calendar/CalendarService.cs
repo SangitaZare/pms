@@ -38,14 +38,21 @@ public class CalendarService(
         return items.OrderBy(i => i.Start).ThenBy(i => i.Kind).ThenBy(i => i.Title).ToList();
     }
 
-    public async Task<IReadOnlyList<CalendarItemDto>> GetUpcomingAsync(int take, CancellationToken ct = default)
+    public async Task<IReadOnlyList<CalendarItemDto>> GetUpcomingAsync(int take, CalendarItemKind? kind = null, CancellationToken ct = default)
     {
         if (take is < 1 or > MaxUpcoming)
             throw new ValidationAppException("take", $"Ask for between 1 and {MaxUpcoming} items.");
+        if (kind is not (null or CalendarItemKind.Holiday or CalendarItemKind.Event))
+            throw new ValidationAppException("kind", "Choose Holiday or Event.");
 
         var today = Today;
-        var events = await db.CalendarEvents.AsNoTracking().Where(e => e.EndDate >= today)
-            .OrderBy(e => e.StartDate).ThenBy(e => e.EndDate).ThenBy(e => e.Title).Take(take).ToListAsync(ct);
+        var upcoming = db.CalendarEvents.AsNoTracking().Where(e => e.EndDate >= today);
+        if (kind == CalendarItemKind.Holiday)
+            upcoming = upcoming.Where(e => e.EventType == CalendarEventType.Holiday);
+        else if (kind == CalendarItemKind.Event)
+            upcoming = upcoming.Where(e => e.EventType == CalendarEventType.Event);
+
+        var events = await upcoming.OrderBy(e => e.StartDate).ThenBy(e => e.EndDate).ThenBy(e => e.Title).Take(take).ToListAsync(ct);
 
         return events.Select(e => new CalendarItemDto(
             e.EventType == CalendarEventType.Holiday ? CalendarItemKind.Holiday : CalendarItemKind.Event,
