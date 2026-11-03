@@ -109,3 +109,21 @@ export function shiftMonth(month: string, by: number): string {
   const date = new Date(y, m - 1 + by, 1);
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}`;
 }
+
+/**
+ * Reads a duration a person typed into minutes: "8h 30m", "8h", "8:30", "45 min", "45", "1.5h". Returns null if it
+ * cannot be understood, so the form can say so.
+ */
+export function parseDuration(text: string | null | undefined): number | null {
+  const value = (text ?? '').trim().toLowerCase();
+  if (!value) return null;
+
+  let match = /^(\d{1,2}):(\d{2})$/.exec(value);                       // 8:30
+  if (match) return Number(match[1]) * 60 + Number(match[2]);
+
+  match = /^(\d+(?:\.\d+)?)\s*h(?:ours?|rs?)?(?:\s*(\d+)\s*m(?:in(?:utes?)?)?)?$/.exec(value);   // 8h, 8h 30m, 1.5h
+  if (match) return Math.round(Number(match[1]) * 60 + Number(match[2] ?? 0));
+
+  match = /^(\d+)\s*(?:m|min|mins|minutes?)?$/.exec(value);              // 45, 45m, 45 min
+  return match ? Number(match[1]) : null;
+}
