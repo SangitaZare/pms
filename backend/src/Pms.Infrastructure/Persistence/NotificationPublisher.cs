@@ -22,6 +22,16 @@ public class NotificationPublisher(PmsDbContext db) : INotificationPublisher
     public Task AddForHrAsync(NotificationType type, string title, string message, string? link = null, int? exceptEmployeeId = null, CancellationToken ct = default) =>
         AddForRoleAsync(Roles.HR, type, title, message, link, exceptEmployeeId, ct);
 
+    public async Task AddForEveryoneAsync(NotificationType type, string title, string message, string? link = null, int? exceptEmployeeId = null, CancellationToken ct = default)
+    {
+        var recipients = await db.Employees.AsNoTracking()
+            .Where(e => e.IsActive && e.Id != exceptEmployeeId)
+            .Select(e => e.Id).ToListAsync(ct);
+
+        foreach (var id in recipients)
+            Add(id, type, title, message, link);
+    }
+
     public Task AddForAdminsAsync(NotificationType type, string title, string message, string? link = null, CancellationToken ct = default) =>
         AddForRoleAsync(Roles.Admin, type, title, message, link, null, ct);
 
