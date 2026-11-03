@@ -18,7 +18,10 @@ public record CurrentUserDto(
     string Role,
     string Department,
     string Designation,
-    bool MustChangePassword);
+    bool MustChangePassword,
+    string Mobile,
+    DateOnly DateOfBirth,
+    DateOnly DateOfJoining);
 
 public record AuthResponse(
     string AccessToken,

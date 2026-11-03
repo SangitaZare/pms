@@ -190,5 +190,5 @@ public class AuthService(
 
     private static CurrentUserDto ToDto(ApplicationUser user, Employee e, string role) => new(
         e.Id, e.EmployeeCode, e.Email, e.FirstName, e.LastName, e.FullName, role,
-        e.Department?.Name ?? string.Empty, e.Designation, user.MustChangePassword);
+        e.Department?.Name ?? string.Empty, e.Designation, user.MustChangePassword, e.Mobile, e.DateOfBirth, e.DateOfJoining);
 }
