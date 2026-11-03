@@ -1,0 +1,9 @@
+bin/
+obj/
+.vs/
+*.user
+appsettings.Development.local.json
+node_modules/
+dist/
+.angular/
+.DS_Store
