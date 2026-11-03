@@ -105,6 +105,27 @@ public static class SampleDataSeeder
         AddDay(db, staff["Divya"], d1, (9, 5), (18, 35), (BreakType.Lunch, 13, 0, 50));
         AddDay(db, staff["Mohit"], d2, (9, 15), (18, 20), (BreakType.Lunch, 13, 0, 45));
 
+        // ---- four earlier weeks of working days, so reports and timesheets are not mostly "Absent" ----
+        // A fixed rotation of arrival times, breaks and the odd short day keeps the data varied but repeatable.
+        var history = new[] { staff["Rahul"], staff["Sneha"], staff["Arjun"], staff["Karan"], staff["Divya"], staff["Anita"], priya };
+        var day = d5;
+        for (var n = 0; n < 20; n++)
+        {
+            day = Prev(day);
+            for (var i = 0; i < history.Length; i++)
+            {
+                var person = history[i];
+                if (day < person.DateOfJoining) continue;
+                var k = n * 7 + i;
+                if (k % 11 == 5) continue;                                   // an occasional absence
+                var inMinutes = 9 * 60 + 2 + k * 7 % 38;                     // 09:02 - 09:39
+                var shortDay = k % 9 == 4;
+                var outMinutes = shortDay ? 17 * 60 + 5 : 18 * 60 + 5 + k * 5 % 40;
+                AddDay(db, person, day, (inMinutes / 60, inMinutes % 60), (outMinutes / 60, outMinutes % 60),
+                    (BreakType.Lunch, 13, 0, 35 + k * 3 % 16));
+            }
+        }
+
         // ---- leave: balances 10/12 Casual, 5/6 Sick, 12/12 Earned for Rahul ----
         LeaveRequest Leave(Employee e, string code, DateOnly from, DateOnly to, decimal days, LeaveStatus status, string reason,
             bool half = false, string? comment = null, int daysAgoApplied = 1)
