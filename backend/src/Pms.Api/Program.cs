@@ -44,6 +44,8 @@ if (app.Configuration.GetValue<bool>("Database:MigrateAndSeedOnStartup"))
     using var scope = app.Services.CreateScope();
     await scope.ServiceProvider.GetRequiredService<PmsDbContext>().Database.MigrateAsync();
     await DbSeeder.SeedAsync(scope.ServiceProvider);
+    if (app.Configuration.GetValue<bool>("Seed:SampleData"))
+        await SampleDataSeeder.SeedAsync(scope.ServiceProvider);
 }
 
 app.UseSerilogRequestLogging(); // outside the handler so it logs the final status code
