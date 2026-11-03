@@ -23,6 +23,8 @@ public class LeaveRequestConfiguration : IEntityTypeConfiguration<LeaveRequest>
         b.Property(x => x.Reason).HasMaxLength(500).IsRequired();
         b.Property(x => x.ReviewComment).HasMaxLength(500);
 
+        b.Property(x => x.RowVersion).IsRowVersion();
+
         b.HasIndex(x => x.Status);
         b.HasIndex(x => new { x.EmployeeId, x.FromDate, x.ToDate });
 

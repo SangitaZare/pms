@@ -26,6 +26,7 @@ public class EmployeeConfiguration : IEntityTypeConfiguration<Employee>
         b.Property(x => x.Mobile).HasMaxLength(10).IsRequired();
         b.Property(x => x.Designation).HasMaxLength(100).IsRequired();
         b.Ignore(x => x.FullName);
+        b.Property(x => x.RowVersion).IsRowVersion();
 
         b.HasIndex(x => x.EmployeeCode).IsUnique();
         b.HasIndex(x => x.Email).IsUnique();
