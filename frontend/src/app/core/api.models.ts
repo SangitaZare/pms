@@ -22,6 +22,7 @@ export interface Paged<T> { items: T[]; total: number; page: number; pageSize: n
 export interface CurrentUser {
   employeeId: number; employeeCode: string; email: string; firstName: string; lastName: string; fullName: string;
   role: Role; department: string; designation: string; mustChangePassword: boolean;
+  mobile: string; dateOfBirth: string; dateOfJoining: string;
 }
 export interface AuthResponse {
   accessToken: string; accessTokenExpiresAtUtc: string; refreshToken: string; refreshTokenExpiresAtUtc: string; user: CurrentUser;
