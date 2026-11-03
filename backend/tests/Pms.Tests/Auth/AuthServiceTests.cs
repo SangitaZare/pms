@@ -82,6 +82,16 @@ public class AuthServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task The_profile_carries_the_details_the_profile_screen_shows()
+    {
+        var me = await _auth.GetCurrentUserAsync(_user.Id);
+
+        Assert.Equal("9876543210", me.Mobile);
+        Assert.Equal(new DateOnly(1997, 2, 4), me.DateOfBirth);
+        Assert.Equal(new DateOnly(2023, 6, 12), me.DateOfJoining);
+    }
+
+    [Fact]
     public async Task Login_stores_only_a_hash_of_the_refresh_token()
     {
         var response = await _auth.LoginAsync(new LoginRequest(Email, Password));
