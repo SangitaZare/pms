@@ -191,7 +191,9 @@ namespace Pms.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("AttendanceRecordId");
+                    b.HasIndex("AttendanceRecordId")
+                        .IsUnique()
+                        .HasFilter("[EndUtc] IS NULL");
 
                     b.ToTable("AttendanceBreaks");
                 });
@@ -266,6 +268,12 @@ namespace Pms.Infrastructure.Persistence.Migrations
 
                     b.Property<bool>("IsCorrected")
                         .HasColumnType("bit");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
 
                     b.Property<string>("Status")
                         .IsRequired()
