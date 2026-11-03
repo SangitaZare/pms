@@ -1,0 +1,41 @@
+using Pms.Domain.Common;
+using Pms.Domain.Enums;
+
+namespace Pms.Domain.Entities;
+
+public class AttendanceRecord : BaseEntity
+{
+    public int EmployeeId { get; set; }
+    public Employee? Employee { get; set; }
+    /// <summary>The IST calendar date this record belongs to.</summary>
+    public DateOnly WorkDate { get; set; }
+    public DateTime CheckInUtc { get; set; }
+    public DateTime? CheckOutUtc { get; set; }
+    public int WorkedMinutes { get; set; }
+    public int BreakMinutes { get; set; }
+    public AttendanceStatus Status { get; set; } = AttendanceStatus.InProgress;
+    public bool IsCorrected { get; set; }
+    public List<AttendanceBreak> Breaks { get; set; } = [];
+}
+
+public class AttendanceBreak : BaseEntity
+{
+    public int AttendanceRecordId { get; set; }
+    public AttendanceRecord? AttendanceRecord { get; set; }
+    public BreakType BreakType { get; set; }
+    public DateTime StartUtc { get; set; }
+    public DateTime? EndUtc { get; set; }
+    public int Minutes { get; set; }
+    public bool ExceededLimit { get; set; }
+}
+
+public class AttendanceCorrection : BaseEntity
+{
+    public int AttendanceRecordId { get; set; }
+    public AttendanceRecord? AttendanceRecord { get; set; }
+    public int CorrectedByEmployeeId { get; set; }
+    public string OldValues { get; set; } = string.Empty;
+    public string NewValues { get; set; } = string.Empty;
+    public string Reason { get; set; } = string.Empty;
+    public DateTime CorrectedAtUtc { get; set; }
+}
