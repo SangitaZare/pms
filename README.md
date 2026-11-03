@@ -3,7 +3,7 @@
 Attendance, leave and company calendar app (Phase 1).
 
 - `backend/` ASP.NET Core 10 Web API, clean architecture (Api, Application, Domain, Infrastructure, Tests)
-- `frontend/` Angular app (added later)
+- `frontend/` Angular 21 app (standalone components, signals, Angular Material)
 
 ## Run the backend
 
@@ -17,7 +17,22 @@ dotnet run --launch-profile https
 In Development the API creates and migrates the `PmsDb` database on start, seeds the roles, departments, leave types and
 settings, and creates demo data. Swagger UI is at `https://localhost:7148/swagger`.
 
-Run the tests: `dotnet test` from `backend/` (490 tests).
+Run the tests: `dotnet test` from `backend/` (491 tests).
+
+## Run the frontend
+
+Needs Node.js 20+ and the backend running as above.
+
+```bash
+cd frontend
+npm install
+npm start          # http://localhost:4200
+```
+
+The dev server proxies `/api` to `https://localhost:7148` (see `frontend/proxy.conf.json`), so there is nothing to configure.
+Sign in with one of the demo logins below. Employees, HR and the Admin each get their own dashboard and menu.
+
+Unit tests: `npx ng test --watch=false`. Production build: `npx ng build`.
 
 ## Demo logins (Development only)
 
@@ -30,7 +45,7 @@ Run the tests: `dotnet test` from `backend/` (490 tests).
 | Mohit Rao | `mohit.rao@company.com` | `Demo@2026` | Inactive: cannot sign in |
 
 The demo data matches the design mockups and is dated relative to the day it is created: Rahul's recent days (Full Day,
-Short Day, On Leave, Missed Checkout), his leave balances (Casual 10, Sick 5, Earned 12), five pending leave requests for HR,
+Short Day, On Leave, Missed Checkout) plus four earlier weeks of attendance for the team, his leave balances (Casual 10, Sick 5, Earned 12), five pending leave requests for HR,
 people away today, the holidays and the notifications. It is created once and never touched again.
 
 To start over, drop the `PmsDb` database and start the API again.
