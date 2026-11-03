@@ -342,6 +342,9 @@ namespace Pms.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("StartDate", "EndDate");
 
+                    b.HasIndex("EventType", "StartDate", "EndDate", "Title")
+                        .IsUnique();
+
                     b.ToTable("CalendarEvents");
                 });
 

@@ -20,6 +20,9 @@ public interface INotificationPublisher
     /// <summary>Queues the same notification for every active HR employee, optionally skipping one.</summary>
     Task AddForHrAsync(NotificationType type, string title, string message, string? link = null, int? exceptEmployeeId = null, CancellationToken ct = default);
 
+    /// <summary>Queues the same notification for every active employee (HR and Admin included), optionally skipping the person who caused it.</summary>
+    Task AddForEveryoneAsync(NotificationType type, string title, string message, string? link = null, int? exceptEmployeeId = null, CancellationToken ct = default);
+
     /// <summary>Queues the same notification for every active Admin. Used when HR's own leave needs an approver.</summary>
     Task AddForAdminsAsync(NotificationType type, string title, string message, string? link = null, CancellationToken ct = default);
 }

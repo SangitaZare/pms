@@ -12,6 +12,8 @@ public class CalendarEventConfiguration : IEntityTypeConfiguration<CalendarEvent
         b.Property(x => x.Title).HasMaxLength(100).IsRequired();
         b.Property(x => x.Description).HasMaxLength(1000);
         b.HasIndex(x => new { x.StartDate, x.EndDate });
+        // The same item cannot be on the calendar twice, even if two people (or a double click) add it at once.
+        b.HasIndex(x => new { x.EventType, x.StartDate, x.EndDate, x.Title }).IsUnique();
         b.HasOne<Employee>().WithMany().HasForeignKey(x => x.CreatedByEmployeeId).OnDelete(DeleteBehavior.Restrict);
     }
 }
