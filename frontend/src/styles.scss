@@ -1,0 +1,190 @@
+@use '@angular/material' as mat;
+
+// ---------------------------------------------------------------------------
+// Design tokens, taken from the approved design (indigo primary, slate text, Inter).
+// ---------------------------------------------------------------------------
+:root {
+  --bg: #F7F8FA;
+  --surface: #FFFFFF;
+  --text: #0F172A;
+  --text-2: #334155;
+  --muted: #64748B;
+  --faint: #94A3B8;
+  --border: #E5E7EB;
+  --border-strong: #CBD5E1;
+  --divider: #F1F5F9;
+  --primary: #4F46E5;
+  --primary-dark: #4338CA;
+  --primary-soft: #EEF2FF;
+  --primary-tint: #F8FAFF;
+  --primary-tint-border: #E0E7FF;
+  --danger: #DC2626;
+  --success: #16A34A;
+  --warning: #D97706;
+}
+
+html {
+  @include mat.theme((
+    color: (theme-type: light, primary: mat.$violet-palette),
+    typography: Inter,
+    density: 0
+  ));
+  // Material follows the design's exact indigo and slate.
+  --mat-sys-primary: #4F46E5;
+  --mat-sys-on-primary: #FFFFFF;
+  --mat-sys-surface: #FFFFFF;
+  --mat-sys-background: #F7F8FA;
+  --mat-sys-on-surface: #0F172A;
+  --mat-sys-outline-variant: #E5E7EB;
+  --mat-sys-primary-container: #EEF2FF;
+  --mat-sys-on-primary-container: #4338CA;
+  --mat-sys-surface-container: #FFFFFF;
+  --mat-sys-surface-container-high: #FFFFFF;
+  --mat-sys-surface-container-highest: #F1F5F9;
+}
+
+* { box-sizing: border-box; }
+
+html, body { height: 100%; }
+
+body {
+  margin: 0;
+  font-family: 'Inter', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: inherit; text-decoration: none; }
+h1, h2, h3, p { margin: 0; }
+button { font-family: inherit; }
+
+// ---------------------------------------------------------------------------
+// Building blocks used by every screen
+// ---------------------------------------------------------------------------
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.card-pad { padding: 22px; }
+.card-tint {
+  background: var(--primary-tint);
+  border: 1px solid var(--primary-tint-border);
+  border-radius: 12px;
+  padding: 14px 16px;
+  color: var(--primary-dark);
+  font-size: 12.5px;
+}
+
+.page { padding: 28px; display: flex; flex-direction: column; gap: 22px; }
+.row { display: flex; gap: 20px; flex-wrap: wrap; }
+.row-start { align-items: flex-start; }
+.grow { flex: 1; min-width: 260px; }
+.stack { display: flex; flex-direction: column; gap: 18px; }
+
+.muted { color: var(--muted); }
+.faint { color: var(--faint); }
+.strong { font-weight: 600; }
+.title { font-size: 14px; font-weight: 700; }
+.stat-label { font-size: 12.5px; color: var(--muted); font-weight: 600; margin-bottom: 8px; }
+.stat-value { font-size: 24px; font-weight: 700; }
+.stat-unit { font-size: 13px; color: var(--faint); font-weight: 500; }
+
+// Badges
+.badge {
+  display: inline-block; padding: 3px 10px; border-radius: 999px;
+  font-size: 12px; font-weight: 600; white-space: nowrap;
+}
+.b-green { background: #DCFCE7; color: #15803D; }
+.b-amber { background: #FEF3C7; color: #B45309; }
+.b-red { background: #FEE2E2; color: #B91C1C; }
+.b-indigo { background: #E0E7FF; color: #4338CA; }
+.b-blue { background: #DBEAFE; color: #1D4ED8; }
+.b-slate { background: #F1F5F9; color: #64748B; }
+
+// Tables
+.tbl { width: 100%; border-collapse: collapse; font-size: 13px; }
+.tbl th {
+  text-align: left; color: var(--faint); font-weight: 600; font-size: 11.5px;
+  text-transform: uppercase; letter-spacing: 0.04em; padding: 0 14px 10px;
+}
+.tbl td { padding: 13px 14px; border-top: 1px solid var(--divider); vertical-align: middle; }
+.table-scroll { overflow-x: auto; }
+
+// Buttons
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 11px 18px; border-radius: 8px; font-size: 13.5px; font-weight: 600;
+  border: 1px solid transparent; cursor: pointer; line-height: 1.2; text-align: center;
+  transition: background .12s, box-shadow .12s, opacity .12s;
+}
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.btn-primary { background: var(--primary); color: #fff; }
+.btn-primary:hover:not(:disabled) { background: var(--primary-dark); }
+.btn-outline { background: #fff; border-color: var(--border-strong); color: var(--text-2); }
+.btn-outline:hover:not(:disabled) { background: var(--bg); }
+.btn-dark { background: var(--text); color: #fff; }
+.btn-dark:hover:not(:disabled) { background: #1E293B; }
+.btn-block { display: flex; width: 100%; }
+.btn-sm { padding: 6px 13px; border-radius: 7px; font-size: 12.5px; }
+.btn-approve { background: #DCFCE7; color: #15803D; }
+.btn-approve:hover:not(:disabled) { background: #BBF7D0; }
+.btn-reject { background: #FEE2E2; color: #B91C1C; }
+.btn-reject:hover:not(:disabled) { background: #FECACA; }
+.link { color: var(--primary); font-weight: 600; font-size: 12.5px; background: none; border: 0; cursor: pointer; padding: 0; }
+.link:hover { text-decoration: underline; }
+
+// Forms
+.lbl { display: block; font-size: 12.5px; font-weight: 600; margin-bottom: 6px; color: var(--text-2); }
+.input {
+  width: 100%; padding: 10px 12px; border: 1px solid var(--border-strong); border-radius: 8px;
+  font-size: 13.5px; font-family: inherit; outline: none; background: #fff; color: var(--text);
+}
+.input::placeholder { color: var(--faint); }
+.input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(79, 70, 229, .12); }
+.input:disabled { background: #F8FAFC; color: var(--faint); }
+.input.invalid { border-color: var(--danger); }
+textarea.input { resize: vertical; }
+.field-error { color: #B91C1C; font-size: 12px; margin-top: 5px; }
+.form-error {
+  background: #FEF2F2; border: 1px solid #FECACA; color: #B91C1C; border-radius: 8px;
+  padding: 10px 14px; font-size: 13px; margin-bottom: 16px;
+}
+.field-row { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
+.field { flex: 1; min-width: 200px; }
+.section-label {
+  font-size: 12px; font-weight: 700; color: var(--primary); text-transform: uppercase; letter-spacing: 0.05em;
+  margin: 0 0 16px;
+}
+.checkbox { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-2); font-weight: 500; }
+.checkbox input { width: auto; margin: 0; }
+
+// Tabs
+.tabs { display: flex; gap: 22px; border-bottom: 1px solid var(--border); }
+.tab {
+  padding: 9px 4px; font-size: 13.5px; font-weight: 600; color: var(--faint); cursor: pointer;
+  border: 0; border-bottom: 2px solid transparent; background: none;
+}
+.tab-active { color: var(--primary-dark); border-bottom-color: var(--primary); }
+
+// Empty and loading
+.empty { padding: 36px 16px; text-align: center; color: var(--faint); font-size: 13.5px; }
+.spinner-wrap { display: flex; justify-content: center; padding: 40px; }
+
+// Toasts (Material snackbar)
+.toast-success .mdc-snackbar__surface { background: #14532D !important; }
+.toast-error .mdc-snackbar__surface { background: #7F1D1D !important; }
+.toast-success, .toast-error { --mdc-snackbar-supporting-text-color: #fff; --mat-snack-bar-button-color: #fff; }
+
+// Dialogs
+.mat-mdc-dialog-surface { border-radius: 12px !important; }
+
+@media (max-width: 900px) {
+  .page { padding: 16px; gap: 16px; }
+  .btn { padding: 11px 16px; }
+}
+
+// The notification dropdown is wider than Material's default menu and has its own padding.
+.bell-menu.mat-mdc-menu-panel { max-width: none !important; width: 360px; max-width: calc(100vw - 24px) !important; }
+.bell-menu .mat-mdc-menu-content { padding: 0 !important; }
