@@ -2,6 +2,8 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using Pms.Application.Auth;
 using Pms.Infrastructure.Identity;
 using Pms.Infrastructure.Persistence;
 
@@ -14,6 +16,23 @@ public static class DependencyInjection
         services.AddDbContext<PmsDbContext>(o =>
             o.UseSqlServer(config.GetConnectionString("Default"), sql => sql.EnableRetryOnFailure()));
 
+        services.AddOptions<JwtOptions>()
+            .Bind(config.GetSection(JwtOptions.Section))
+            .Validate(o => o.Key.Length >= 32, "Jwt:Key must be at least 32 characters. Set it in user-secrets or an environment variable.")
+            .Validate(o => o.AccessTokenMinutes > 0 && o.RefreshTokenDays > 0, "Jwt token lifetimes must be positive.")
+            .ValidateOnStart();
+
+        services.AddPmsIdentity();
+        services.TryAddSingleton(TimeProvider.System);
+        services.AddScoped<ITokenService, TokenService>();
+        services.AddScoped<IAuthService, AuthService>();
+
+        return services;
+    }
+
+    /// <summary>Identity with the spec's password and lockout policy. Public so tests can build the same setup on another store.</summary>
+    public static IServiceCollection AddPmsIdentity(this IServiceCollection services)
+    {
         services.AddIdentityCore<ApplicationUser>(o =>
             {
                 // Password policy from the spec: 8+ characters with upper, lower, digit and special.
