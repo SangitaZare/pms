@@ -136,3 +136,9 @@ public record CorrectAttendanceRequest(
     DateTimeOffset CheckOut,
     IReadOnlyList<CorrectedBreak>? Breaks,
     string Reason);
+
+/// <summary>One weekday of the employee's week. Target is zero on holidays, leave days and days before joining.</summary>
+public record WeekDayDto(DateOnly Date, int WorkedMinutes, int TargetMinutes, AttendanceStatus? Status, bool IsToday, bool IsFuture);
+
+/// <summary>Monday to Friday of the current IST week, e.g. "32h 10m of 40h".</summary>
+public record WeekSummaryDto(DateOnly From, DateOnly To, IReadOnlyList<WeekDayDto> Days, int WorkedMinutes, int TargetMinutes);

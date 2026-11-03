@@ -7,6 +7,7 @@ using Pms.Application.Attendance;
 using Pms.Application.Auth;
 using Pms.Application.Calendar;
 using Pms.Application.Common;
+using Pms.Application.Dashboard;
 using Pms.Application.Employees;
 using Pms.Application.Leaves;
 using Pms.Application.Notifications;
@@ -41,6 +42,7 @@ public static class DependencyInjection
         services.AddScoped<ILeaveService, LeaveService>();
         services.AddScoped<ICalendarService, CalendarService>();
         services.AddScoped<INotificationService, NotificationService>();
+        services.AddScoped<IDashboardService, DashboardService>();
         services.AddScoped<IWorkSettingsProvider, WorkSettingsProvider>();
         services.AddScoped<INotificationPublisher, NotificationPublisher>();
         services.AddScoped<AttendanceService>();

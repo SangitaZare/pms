@@ -30,6 +30,17 @@ public partial class LeaveService
         return new PagedResult<LeaveRequestDto>(page.Select(ToDto).ToList(), total, query.Page, query.PageSize);
     }
 
+    public async Task<IReadOnlyList<OnLeaveDto>> GetOnLeaveAsync(DateOnly from, DateOnly to, CancellationToken ct = default)
+    {
+        var rows = await Rows()
+            .Where(r => r.Request.Status == LeaveStatus.Approved && r.Request.FromDate <= to && r.Request.ToDate >= from)
+            .OrderBy(r => r.Request.FromDate).ThenBy(r => r.EmployeeFirst).ThenBy(r => r.EmployeeLast)
+            .ToListAsync(ct);
+
+        return rows.Select(r => new OnLeaveDto(r.Request.EmployeeId, $"{r.EmployeeFirst} {r.EmployeeLast}", r.LeaveType,
+            r.Request.FromDate, r.Request.ToDate, r.Request.IsHalfDay)).ToList();
+    }
+
     public async Task<LeaveRequestDto> ApproveAsync(int id, string? comment, CancellationToken ct = default)
     {
         var leave = await LoadForDecisionAsync(id, "approve", ct);

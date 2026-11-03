@@ -19,6 +19,9 @@ public interface ILeaveService
     Task<LeaveRequestDto> CancelAsync(int id, CancellationToken ct = default);
 
     // HR and Admin
+    /// <summary>Approved leave overlapping a date range, soonest first.</summary>
+    Task<IReadOnlyList<OnLeaveDto>> GetOnLeaveAsync(DateOnly from, DateOnly to, CancellationToken ct = default);
+
     /// <summary>Pending requests list oldest first so the longest-waiting is decided first; other filters list newest first.</summary>
     Task<PagedResult<LeaveRequestDto>> ListAsync(LeaveListQuery query, CancellationToken ct = default);
     Task<LeaveRequestDto> ApproveAsync(int id, string? comment, CancellationToken ct = default);

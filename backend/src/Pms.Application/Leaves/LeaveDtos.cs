@@ -68,3 +68,6 @@ public record LeaveRequestDto(
     string? ReviewComment,
     bool CanCancel,
     bool CanRevoke);
+
+/// <summary>Someone away on approved leave, for "who's on leave today / this week".</summary>
+public record OnLeaveDto(int EmployeeId, string EmployeeName, string LeaveType, DateOnly From, DateOnly To, bool IsHalfDay);

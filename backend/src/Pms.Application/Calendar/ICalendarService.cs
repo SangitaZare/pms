@@ -8,8 +8,8 @@ public interface ICalendarService
     /// </summary>
     Task<IReadOnlyList<CalendarItemDto>> GetAsync(CalendarQuery query, CancellationToken ct = default);
 
-    /// <summary>The next holidays and events from today, including one that is under way.</summary>
-    Task<IReadOnlyList<CalendarItemDto>> GetUpcomingAsync(int take, CancellationToken ct = default);
+    /// <summary>The next holidays and events from today, including one that is under way. Pass a kind to get only holidays or only events.</summary>
+    Task<IReadOnlyList<CalendarItemDto>> GetUpcomingAsync(int take, CalendarItemKind? kind = null, CancellationToken ct = default);
 
     /// <summary>Adds a holiday or event and tells everyone else.</summary>
     Task<CalendarEventDto> CreateEventAsync(SaveCalendarEventRequest request, CancellationToken ct = default);
