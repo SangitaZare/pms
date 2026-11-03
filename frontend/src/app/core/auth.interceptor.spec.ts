@@ -22,7 +22,8 @@ const useMemoryStorage = () => {
 
 const user = {
   employeeId: 1, employeeCode: 'EMP0014', email: 'rahul@company.com', firstName: 'Rahul', lastName: 'Patil', fullName: 'Rahul Patil',
-  role: 'Employee' as const, department: 'Engineering', designation: 'Engineer', mustChangePassword: false
+  role: 'Employee' as const, department: 'Engineering', designation: 'Engineer', mustChangePassword: false,
+  mobile: '9876543210', dateOfBirth: '1997-02-04', dateOfJoining: '2023-06-12'
 };
 const tokens = (n: number): AuthResponse => ({
   accessToken: `access-${n}`, accessTokenExpiresAtUtc: '2026-11-03T05:00:00Z', refreshToken: `refresh-${n}`, refreshTokenExpiresAtUtc: '2026-11-10T05:00:00Z', user

@@ -1,5 +1,5 @@
 import { inject } from '@angular/core';
-import { CanActivateFn, Router } from '@angular/router';
+import { CanActivateFn, CanMatchFn, Router } from '@angular/router';
 import { Role } from './api.models';
 import { AuthService } from './auth.service';
 
@@ -28,6 +28,12 @@ export const guestGuard: CanActivateFn = () => {
   const auth = inject(AuthService);
   if (!auth.isLoggedIn()) return true;
   return inject(Router).createUrlTree([auth.mustChangePassword() ? '/change-password' : '/dashboard']);
+};
+
+/** Lets two routes share one URL: the first whose roles match the signed-in person wins (e.g. each role's own dashboard). */
+export const roleMatch = (...allowed: Role[]): CanMatchFn => () => {
+  const role = inject(AuthService).role();
+  return !!role && allowed.includes(role);
 };
 
 /** Screens the server also protects; this keeps the wrong role from seeing a page that would only show errors. */
