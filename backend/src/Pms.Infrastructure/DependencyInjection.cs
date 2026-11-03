@@ -3,8 +3,11 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Pms.Application.Attendance;
 using Pms.Application.Auth;
+using Pms.Application.Common;
 using Pms.Application.Employees;
+using Pms.Infrastructure.Attendance;
 using Pms.Infrastructure.Identity;
 using Pms.Infrastructure.Persistence;
 
@@ -29,6 +32,13 @@ public static class DependencyInjection
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<IEmployeeService, EmployeeService>();
         services.AddScoped<IDepartmentService, DepartmentService>();
+        services.AddScoped<IWorkSettingsProvider, WorkSettingsProvider>();
+        services.AddScoped<INotificationPublisher, NotificationPublisher>();
+        services.AddScoped<AttendanceService>();
+        services.AddScoped<IAttendanceService>(sp => sp.GetRequiredService<AttendanceService>());
+        services.AddScoped<IMissedCheckoutProcessor>(sp => sp.GetRequiredService<AttendanceService>());
+        if (config.GetValue("Jobs:MissedCheckout:Enabled", true))
+            services.AddHostedService<MissedCheckoutJob>();
 
         return services;
     }

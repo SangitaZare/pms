@@ -32,6 +32,11 @@ public class PmsDbContext(DbContextOptions<PmsDbContext> options)
     {
         // Enums are stored as readable text, not numbers.
         configurationBuilder.Properties<Enum>().HaveConversion<string>().HaveMaxLength(40);
+
+        // SQL Server returns DateTime with no kind, which would be sent without a trailing Z and read as local
+        // time by the browser. Everything stored is UTC, so say so on the way out.
+        configurationBuilder.Properties<DateTime>().HaveConversion<UtcDateTimeConverter>();
+        configurationBuilder.Properties<DateTime?>().HaveConversion<NullableUtcDateTimeConverter>();
     }
 
     public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)

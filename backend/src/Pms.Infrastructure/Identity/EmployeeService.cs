@@ -18,8 +18,6 @@ public class EmployeeService(
 {
     private const int CodeRetries = 10;
 
-    private static bool IsUniqueViolation(DbUpdateException ex, string indexName) =>
-        ex.InnerException is Microsoft.Data.SqlClient.SqlException { Number: 2601 or 2627 } sql && sql.Message.Contains(indexName);
 
     public async Task<PagedResult<EmployeeDto>> ListAsync(EmployeeListQuery query, CancellationToken ct = default)
     {
@@ -88,13 +86,13 @@ public class EmployeeService(
                     await db.SaveChangesAsync(ct);
                     break;
                 }
-                catch (DbUpdateException ex) when (IsUniqueViolation(ex, "IX_Employees_EmployeeCode") && attempt < CodeRetries)
+                catch (DbUpdateException ex) when (SqlErrors.IsUniqueViolation(ex, "IX_Employees_EmployeeCode") && attempt < CodeRetries)
                 {
                     // Creates running at the same moment can pick the same code; step aside briefly and take the next free one.
                     db.Entry(employee).State = EntityState.Detached;
                     await Task.Delay(Random.Shared.Next(10, 60), ct);
                 }
-                catch (DbUpdateException ex) when (IsUniqueViolation(ex, "IX_Employees_Email"))
+                catch (DbUpdateException ex) when (SqlErrors.IsUniqueViolation(ex, "IX_Employees_Email"))
                 {
                     throw new ValidationAppException("email", "An employee with this email already exists.");
                 }

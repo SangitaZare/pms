@@ -16,6 +16,9 @@ public class AttendanceRecord : BaseEntity
     public AttendanceStatus Status { get; set; } = AttendanceStatus.InProgress;
     public bool IsCorrected { get; set; }
     public List<AttendanceBreak> Breaks { get; set; } = [];
+
+    /// <summary>Concurrency token: two requests changing the same day (double click, two tabs) cannot both succeed.</summary>
+    public byte[] RowVersion { get; set; } = [];
 }
 
 public class AttendanceBreak : BaseEntity

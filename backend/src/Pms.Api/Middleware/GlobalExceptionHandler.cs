@@ -26,6 +26,8 @@ public class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> log) : IExce
                 problem = new ProblemDetails { Status = app.StatusCode, Title = app.Title, Detail = app.Message };
                 if (app.Code is not null)
                     problem.Extensions["code"] = app.Code;
+                foreach (var (key, value) in app.Details)
+                    problem.Extensions[key] = value;
                 break;
 
             case OperationCanceledException when context.RequestAborted.IsCancellationRequested:

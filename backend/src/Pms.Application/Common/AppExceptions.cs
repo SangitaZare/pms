@@ -8,6 +8,9 @@ public abstract class AppException(string message, int statusCode, string title,
 
     /// <summary>Stable machine-readable code the Angular app can branch on, e.g. "account_locked".</summary>
     public string? Code { get; } = code;
+
+    /// <summary>Extra machine-readable details added to the problem response (e.g. the worked minutes behind a confirmation).</summary>
+    public virtual IReadOnlyDictionary<string, object?> Details { get; } = new Dictionary<string, object?>();
 }
 
 public sealed class ValidationAppException : AppException
@@ -39,3 +42,10 @@ public sealed class BusinessRuleException(string message, string? code = null)
 
 public sealed class LockedException(string message)
     : AppException(message, 423, "Account locked", "account_locked");
+
+/// <summary>The action is allowed but needs an explicit yes first; the caller repeats it with the confirmation flag.</summary>
+public sealed class ConfirmationRequiredException(string message, IReadOnlyDictionary<string, object?> details)
+    : AppException(message, 409, "Confirmation required", "confirmation_required")
+{
+    public override IReadOnlyDictionary<string, object?> Details { get; } = details;
+}
