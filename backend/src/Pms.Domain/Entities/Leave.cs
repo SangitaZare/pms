@@ -32,4 +32,7 @@ public class LeaveRequest : BaseEntity
     public int? ReviewedByEmployeeId { get; set; }
     public DateTime? ReviewedAtUtc { get; set; }
     public string? ReviewComment { get; set; }
+
+    /// <summary>Concurrency token: two reviewers deciding the same request cannot both succeed.</summary>
+    public byte[] RowVersion { get; set; } = [];
 }

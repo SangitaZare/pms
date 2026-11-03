@@ -7,8 +7,10 @@ using Pms.Application.Attendance;
 using Pms.Application.Auth;
 using Pms.Application.Common;
 using Pms.Application.Employees;
+using Pms.Application.Leaves;
 using Pms.Infrastructure.Attendance;
 using Pms.Infrastructure.Identity;
+using Pms.Infrastructure.Leaves;
 using Pms.Infrastructure.Persistence;
 
 namespace Pms.Infrastructure;
@@ -32,6 +34,7 @@ public static class DependencyInjection
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<IEmployeeService, EmployeeService>();
         services.AddScoped<IDepartmentService, DepartmentService>();
+        services.AddScoped<ILeaveService, LeaveService>();
         services.AddScoped<IWorkSettingsProvider, WorkSettingsProvider>();
         services.AddScoped<INotificationPublisher, NotificationPublisher>();
         services.AddScoped<AttendanceService>();

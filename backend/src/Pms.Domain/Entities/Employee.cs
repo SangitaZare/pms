@@ -18,5 +18,8 @@ public class Employee : BaseEntity
     public DateOnly DateOfBirth { get; set; }
     public bool IsActive { get; set; } = true;
 
+    /// <summary>Concurrency token. Applying for leave touches the employee row, so two simultaneous applications by the same person cannot both pass the balance check.</summary>
+    public byte[] RowVersion { get; set; } = [];
+
     public string FullName => $"{FirstName} {LastName}";
 }

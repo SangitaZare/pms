@@ -14,17 +14,24 @@ public class NotificationPublisher(PmsDbContext db) : INotificationPublisher
             RecipientEmployeeId = recipientEmployeeId,
             Type = type,
             Title = title,
-            Message = message,
+            // The column holds 500 characters; a long HR comment must never make the save fail.
+            Message = message.Length <= 500 ? message : message[..497] + "...",
             Link = link
         });
 
-    public async Task AddForHrAsync(NotificationType type, string title, string message, string? link = null, int? exceptEmployeeId = null, CancellationToken ct = default)
+    public Task AddForHrAsync(NotificationType type, string title, string message, string? link = null, int? exceptEmployeeId = null, CancellationToken ct = default) =>
+        AddForRoleAsync(Roles.HR, type, title, message, link, exceptEmployeeId, ct);
+
+    public Task AddForAdminsAsync(NotificationType type, string title, string message, string? link = null, CancellationToken ct = default) =>
+        AddForRoleAsync(Roles.Admin, type, title, message, link, null, ct);
+
+    private async Task AddForRoleAsync(string role, NotificationType type, string title, string message, string? link, int? exceptEmployeeId, CancellationToken ct)
     {
         var recipients = await (
             from e in db.Employees.AsNoTracking()
             join ur in db.UserRoles on e.UserId equals ur.UserId
             join r in db.Roles on ur.RoleId equals r.Id
-            where e.IsActive && r.Name == Roles.HR && e.Id != exceptEmployeeId
+            where e.IsActive && r.Name == role && e.Id != exceptEmployeeId
             select e.Id).ToListAsync(ct);
 
         foreach (var id in recipients)

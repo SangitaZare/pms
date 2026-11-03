@@ -30,6 +30,17 @@ public class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> log) : IExce
                     problem.Extensions[key] = value;
                 break;
 
+            case Microsoft.EntityFrameworkCore.DbUpdateConcurrencyException:
+                // Safety net for any save that lost a race with another request.
+                problem = new ProblemDetails
+                {
+                    Status = 409,
+                    Title = "Conflict",
+                    Detail = "This was just changed by someone else. Please refresh and try again."
+                };
+                problem.Extensions["code"] = "concurrent_update";
+                break;
+
             case OperationCanceledException when context.RequestAborted.IsCancellationRequested:
                 return true; // the client went away; nothing to answer
 
