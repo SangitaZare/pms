@@ -1,6 +1,6 @@
 # PMS Backend: Swagger Test Checklist
 
-Manual acceptance test for the whole API, done in Swagger UI. About **150 checks**. Each has an ID (A1, B3 ...) so a
+Manual acceptance test for the whole API, done in Swagger UI. **216 checks**. Each has an ID (A1, B3 ...) so a
 failure can be reported as "B3 failed: got 500".
 
 How to read a line: `- [ ] **ID** action → expected result`. Tick the box when it behaves as written.
