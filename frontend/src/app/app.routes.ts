@@ -1,7 +1,6 @@
 import { Routes } from '@angular/router';
 import { authGuard, guestGuard, roleGuard, roleMatch, signedInGuard } from './core/guards';
 
-const comingSoon = () => import('./features/coming-soon.component').then(m => m.ComingSoonComponent);
 const employeeDashboard = () => import('./features/dashboard/employee-dashboard.component').then(m => m.EmployeeDashboardComponent);
 
 export const routes: Routes = [
@@ -17,7 +16,7 @@ export const routes: Routes = [
 
       // One address, a different dashboard for each kind of person.
       { path: 'dashboard', canMatch: [roleMatch('Employee')], loadComponent: employeeDashboard },
-      { path: 'dashboard', canMatch: [roleMatch('HR', 'Admin')], loadComponent: comingSoon, data: { title: 'HR Dashboard' } },
+      { path: 'dashboard', canMatch: [roleMatch('HR', 'Admin')], loadComponent: () => import('./features/dashboard/hr-dashboard.component').then(m => m.HrDashboardComponent) },
       { path: 'my-dashboard', canActivate: [roleGuard('HR')], loadComponent: employeeDashboard },
 
       { path: 'attendance', canActivate: [roleGuard('Employee', 'HR')], loadComponent: () => import('./features/attendance/attendance.page').then(m => m.AttendanceComponent) },
@@ -27,10 +26,12 @@ export const routes: Routes = [
       { path: 'notifications', loadComponent: () => import('./features/notifications/notifications.page').then(m => m.NotificationsComponent) },
       { path: 'profile', loadComponent: () => import('./features/profile/profile.page').then(m => m.ProfileComponent) },
 
-      { path: 'hr/employees', canActivate: [roleGuard('HR', 'Admin')], loadComponent: comingSoon, data: { title: 'Employees' } },
-      { path: 'hr/attendance', canActivate: [roleGuard('HR', 'Admin')], loadComponent: comingSoon, data: { title: 'Attendance' } },
-      { path: 'hr/leaves', canActivate: [roleGuard('HR', 'Admin')], loadComponent: comingSoon, data: { title: 'Leave approvals' } },
-      { path: 'admin/settings', canActivate: [roleGuard('Admin')], loadComponent: comingSoon, data: { title: 'Settings' } }
+      { path: 'hr/employees', canActivate: [roleGuard('HR', 'Admin')], loadComponent: () => import('./features/hr/employees.page').then(m => m.EmployeesComponent) },
+      { path: 'hr/employees/new', canActivate: [roleGuard('HR', 'Admin')], loadComponent: () => import('./features/hr/employee-form.page').then(m => m.EmployeeFormComponent) },
+      { path: 'hr/employees/:id', canActivate: [roleGuard('HR', 'Admin')], loadComponent: () => import('./features/hr/employee-form.page').then(m => m.EmployeeFormComponent) },
+      { path: 'hr/attendance', canActivate: [roleGuard('HR', 'Admin')], loadComponent: () => import('./features/hr/hr-attendance.page').then(m => m.HrAttendanceComponent) },
+      { path: 'hr/leaves', canActivate: [roleGuard('HR', 'Admin')], loadComponent: () => import('./features/hr/hr-leaves.page').then(m => m.HrLeavesComponent) },
+      { path: 'admin/settings', canActivate: [roleGuard('Admin')], loadComponent: () => import('./features/admin/settings.page').then(m => m.SettingsComponent) }
     ]
   },
 
