@@ -20,7 +20,7 @@ const PAGE_SIZE = 15;
   imports: [ReactiveFormsModule, RouterLink, MatProgressSpinnerModule, AvatarComponent, IconComponent, StatusBadgeComponent, HeaderActionsDirective],
   template: `
     <ng-template appHeaderActions>
-      <a class="btn btn-primary btn-sm" routerLink="/hr/employees/new"><app-icon name="plus" [size]="15" /> Add employee</a>
+      <a class="btn btn-primary btn-sm" routerLink="/hr/employees/new" aria-label="Add employee"><app-icon name="plus" [size]="15" /> <span class="btn-label">Add employee</span></a>
     </ng-template>
 
     <div class="page">

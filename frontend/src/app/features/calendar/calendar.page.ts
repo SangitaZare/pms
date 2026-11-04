@@ -28,7 +28,7 @@ const MAX_TAGS = 3;
   template: `
     @if (canEdit) {
       <ng-template appHeaderActions>
-        <button type="button" class="btn btn-primary btn-sm" (click)="add()"><app-icon name="plus" [size]="15" /> Add event</button>
+        <button type="button" class="btn btn-primary btn-sm" aria-label="Add event" (click)="add()"><app-icon name="plus" [size]="15" /> <span class="btn-label">Add event</span></button>
       </ng-template>
     }
 
