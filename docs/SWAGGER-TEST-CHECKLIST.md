@@ -205,7 +205,7 @@ Sign in as **Rahul** for the employee actions. Rahul's demo history is already t
 - [ ] **D25** `GET /api/attendance/report?from=<10 days ago>&to=<today>&pageSize=100` → rows include seeded `FullDay`, `ShortDay`, `MissedCheckout`, and also `Absent`/`OnLeave` days that have **no record** (their `recordId` is null).
 - [ ] **D26** Report with `status=MissedCheckout` → only those. With `employeeId=<Rahul>` → only his.
 - [ ] **D27** Report with `from` after `to` → **400**. A range longer than **93 days** → **400**. No dates → **400**. As Rahul → **403**.
-- [ ] **D27a** `GET /api/attendance/export?from=<10 days ago>&to=<today>` as Priya → **200**, `Content-Type` `text/csv`, downloads `attendance_<from>_to_<to>.csv`. It opens in Excel with the header `Employee code, Employee, Date, Check in (IST), Check out (IST), Break (h:mm), Worked (h:mm), Status, Corrected by HR, Break limit exceeded`, and the **same number of rows as the D25 report total** (not just one page). Times are IST.
+- [ ] **D27a** `GET /api/attendance/export?from=<10 days ago>&to=<today>` as Priya → **200**, `Content-Type` `text/csv`, downloads `attendance_<from>_to_<to>.csv`. It opens in Excel with the header `Employee code, Employee, Date, Check in (IST), Check out (IST), Break (h:mm), Worked (h:mm), Worked (hours), Status, Corrected by HR, Break limit exceeded`, and the **same number of rows as the D25 report total** (not just one page). Times are IST.
 - [ ] **D27b** Export with `status=Absent` or `employeeId=<Rahul>` → only those rows. A range longer than **93 days** or `from` after `to` → **400**. As Rahul → **403**. Without a token → **401**.
 - [ ] **D28** `GET /api/attendance/{id}` with a record id (from the report) → breaks and `corrections` list. Unknown id → **404**.
 
