@@ -13,6 +13,16 @@ public class CalendarEvent : BaseEntity
     public int CreatedByEmployeeId { get; set; }
 }
 
+/// <summary>A notice from HR or Admin to everyone. Shown until ExpiresOn (inclusive, IST) passes; pinned ones sit at the top.</summary>
+public class Announcement : BaseEntity
+{
+    public string Title { get; set; } = string.Empty;
+    public string Body { get; set; } = string.Empty;
+    public bool IsPinned { get; set; }
+    public DateOnly? ExpiresOn { get; set; }
+    public int CreatedByEmployeeId { get; set; }
+}
+
 public class Notification : BaseEntity
 {
     public int RecipientEmployeeId { get; set; }

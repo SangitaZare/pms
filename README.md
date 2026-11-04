@@ -17,7 +17,7 @@ dotnet run --launch-profile https
 In Development the API creates and migrates the `PmsDb` database on start, seeds the roles, departments, leave types and
 settings, and creates demo data. Swagger UI is at `https://localhost:7148/swagger`.
 
-Run the tests: `dotnet test` from `backend/` (510 tests).
+Run the tests: `dotnet test` from `backend/` (537 tests).
 
 ## Run the frontend
 
@@ -35,6 +35,10 @@ Sign in with one of the demo logins below. Employees, HR and the Admin each get 
 New people see a short welcome tour the first time they sign in on a browser, and everyone has a **Help** page in the menu
 (answers for their role, a search box, and a button to replay the tour). The numbers it quotes (required hours, break limits) are read
 from the company's settings through `GET /api/work-rules`, so they stay correct when the Admin changes them.
+
+HR and Admin can post **announcements** (title, text, an optional last day to show it, and a pin). Everyone is notified when one is
+posted (editing does not notify again), employees see the latest on their dashboard and all of them under Announcements, and an
+announcement stops showing by itself after its last day.
 
 Unit tests: `npx ng test --watch=false`. Production build: `npx ng build`.
 

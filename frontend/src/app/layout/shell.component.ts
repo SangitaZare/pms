@@ -141,6 +141,7 @@ export class ShellComponent {
           { label: 'Attendance', path: '/attendance', icon: 'clock' },
           { label: 'Leaves', path: '/leaves', icon: 'leaves' },
           { label: 'Calendar', path: '/calendar', icon: 'calendar' },
+          { label: 'Announcements', path: '/announcements', icon: 'megaphone' },
           ...common
         ]
       }];
@@ -152,6 +153,7 @@ export class ShellComponent {
       { label: 'Attendance', path: '/hr/attendance', icon: 'clock' },
       { label: 'Leave approvals', path: '/hr/leaves', icon: 'approvals' },
       { label: 'Calendar', path: '/calendar', icon: 'calendar' },
+      { label: 'Announcements', path: '/announcements', icon: 'megaphone' },
       ...(role === 'Admin' ? [{ label: 'Settings', path: '/admin/settings', icon: 'settings' as IconName }] : [])
     ];
 

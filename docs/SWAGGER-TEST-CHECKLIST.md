@@ -1,6 +1,6 @@
 # PMS Backend: Swagger Test Checklist
 
-Manual acceptance test for the whole API, done in Swagger UI. **219 checks**. Each has an ID (A1, B3 ...) so a
+Manual acceptance test for the whole API, done in Swagger UI. **227 checks**. Each has an ID (A1, B3 ...) so a
 failure can be reported as "B3 failed: got 500".
 
 How to read a line: `- [ ] **ID** action → expected result`. Tick the box when it behaves as written.
@@ -415,6 +415,22 @@ Use Rahul (he has 2 unread from the demo data, more from your tests).
 
 ---
 
+## 12. Announcements
+
+Log in as Priya (HR) unless it says otherwise. Delete what you create when you finish.
+
+- [ ] **L1** `GET /api/announcements` as Rahul with nothing posted → **200** and `[]`.
+- [ ] **L2** `POST /api/announcements` as Priya with `{ "title": "Office closed Friday", "body": "Closed for maintenance.
+Work from home.", "isPinned": false, "expiresOn": null }` → **201**. `createdBy` is `Priya Shah`, `isExpired` false, and the line break in `body` is kept.
+- [ ] **L3** As Rahul, `GET /api/notifications` → a new `Announcement` notification, title `New announcement`, message `New announcement: Office closed Friday`, link `/announcements`. Priya (the author) got **none**. An inactive employee got none.
+- [ ] **L4** `POST` a second one with `"isPinned": true`. `GET /api/announcements` → the **pinned one comes first**, then newest first. `take=1` returns only the first. `take=0` or `take=101` → **400**.
+- [ ] **L5** `POST` with `expiresOn` set to **yesterday** → **400** with `errors.expiresOn`. With **today** → **201**. A title of 2 characters → **400** `errors.title`. An empty or spaces-only `body` → **400** `errors.body`. A `body` over 2000 characters → **400**.
+- [ ] **L6** `PUT /api/announcements/{id}` as Priya (or the Admin, even for one Priya posted) changes the text, `isPinned` and `expiresOn` (set it back to `null` to clear the end date) → **200**. **No new notification** is created. Unknown id → **404**.
+- [ ] **L7** **Expiry:** an announcement with `expiresOn` = today is still listed today and disappears the next day (IST). As Priya, `GET /api/announcements?includeExpired=true` also lists the expired ones with `isExpired` true. As Rahul the same request **ignores** `includeExpired` and lists only current ones.
+- [ ] **L8** `DELETE /api/announcements/{id}` as Priya → **204**, and it is gone from the list. Unknown id → **404**. As Rahul, `POST`, `PUT` and `DELETE` → **403**. Without a token → **401**.
+
+---
+
 ## Sign-off
 
 | Section | Checks | Passed | Failed (IDs) |
@@ -430,6 +446,7 @@ Use Rahul (he has 2 unread from the demo data, more from your tests).
 | 9 Dashboards | I1-I14 | | |
 | 10 Settings | J1-J10 | | |
 | 11 Cross-cutting | K1-K7 | | |
+| 12 Announcements | L1-L8 | | |
 
 **Release rule:** no check may fail with a **500**. Any failed check is reported with its ID, the request you sent, and the
 response, and is fixed on its own branch before the frontend starts.

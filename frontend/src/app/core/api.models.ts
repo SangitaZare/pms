@@ -14,7 +14,7 @@ export type CalendarItemKind = 'Holiday' | 'Event' | 'Leave' | 'Birthday' | 'Ann
 export type CalendarEventType = 'Holiday' | 'Event';
 export type NotificationType =
   | 'LeaveApplied' | 'LeaveApproved' | 'LeaveRejected' | 'LeaveCancelledByEmployee'
-  | 'LeaveCancelledByHr' | 'AttendanceCorrected' | 'MissedCheckout' | 'CalendarItemAdded';
+  | 'LeaveCancelledByHr' | 'AttendanceCorrected' | 'MissedCheckout' | 'CalendarItemAdded' | 'Announcement';
 
 export interface Paged<T> { items: T[]; total: number; page: number; pageSize: number; }
 
@@ -117,6 +117,13 @@ export interface CalendarEvent {
   createdBy: string; createdAtUtc: string; datesLocked: boolean;
 }
 export interface SaveCalendarEventRequest { title: string; type: CalendarEventType; startDate: string; endDate: string; description: string | null; }
+
+// ---- announcements ----
+export interface Announcement {
+  id: number; title: string; body: string; isPinned: boolean; expiresOn: string | null; isExpired: boolean;
+  createdBy: string; createdAtUtc: string; updatedAtUtc: string;
+}
+export interface SaveAnnouncementRequest { title: string; body: string; isPinned: boolean; expiresOn: string | null; }
 
 // ---- notifications ----
 export interface AppNotification { id: number; type: NotificationType; title: string; message: string; link: string | null; isRead: boolean; createdAtUtc: string; }
