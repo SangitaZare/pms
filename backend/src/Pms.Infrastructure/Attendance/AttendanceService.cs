@@ -45,7 +45,12 @@ public partial class AttendanceService(
         if (await db.AttendanceRecords.AnyAsync(r => r.EmployeeId == employee.Id && r.WorkDate == today, ct))
             throw new BusinessRuleException("You have already checked in today. Ask HR to correct your record if needed.", "already_checked_in");
 
-        var record = new AttendanceRecord { EmployeeId = employee.Id, WorkDate = today, CheckInUtc = now, Status = AttendanceStatus.InProgress };
+        // The late mark is decided now, with today's setting and calendar, and kept (changing the setting later does not rewrite it).
+        var settings = await settingsProvider.GetAsync(ct);
+        var facts = (await DayContext.LoadAsync(db, today, today, [employee.Id], ct)).For(employee.Id, today);
+        var late = LateMarkCalculator.IsLate(now, settings.LateAfterMinutes, facts.NonWorkingDay, facts.FullDayLeave, facts.FirstHalfLeave);
+
+        var record = new AttendanceRecord { EmployeeId = employee.Id, WorkDate = today, CheckInUtc = now, Status = AttendanceStatus.InProgress, IsLate = late };
         db.AttendanceRecords.Add(record);
         await SaveAsync(ct);
 
@@ -293,6 +298,6 @@ public partial class AttendanceService(
 
         return new TodayAttendanceDto(today, now, state, record.Status, facts.NonWorkingDay, facts.FullDayLeave, facts.HalfDayLeave,
             record.Id, record.CheckInUtc, record.CheckOutUtc, workedSeconds, workedMinutes, breakMinutes, required, remaining,
-            expectedLeave, projected, breaks);
+            expectedLeave, projected, breaks, record.IsLate);
     }
 }

@@ -30,6 +30,7 @@ const BREAKS: { type: BreakType; label: string; hint: string }[] = [
       <div class="card wrap" [class.compact]="variant() === 'compact'">
         <div class="left">
           <span class="pill" [class]="'b-' + pill().tone"><span class="dot"></span>{{ pill().label }}</span>
+          @if (d.isLate) { <span class="late" title="You checked in after the late-arrival time">Late</span> }
           <div class="timer">{{ clock(worked()) }}</div>
 
           @if (variant() === 'full') {
@@ -105,6 +106,7 @@ const BREAKS: { type: BreakType; label: string; hint: string }[] = [
     .wrap.compact { padding: 22px 26px; gap: 22px; }
     .left { min-width: 220px; }
     .pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; margin-bottom: 12px; }
+    .late { display: inline-flex; font-size: 11px; font-weight: 700; color: #B45309; background: #FEF3C7; border-radius: 999px; padding: 4px 10px; margin: 0 0 12px 8px; }
     .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
     .timer { font-size: 42px; font-weight: 800; line-height: 1; letter-spacing: -0.5px; font-variant-numeric: tabular-nums; }
     .compact .timer { font-size: 30px; }

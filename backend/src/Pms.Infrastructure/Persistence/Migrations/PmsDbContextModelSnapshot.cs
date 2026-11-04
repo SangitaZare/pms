@@ -311,6 +311,9 @@ namespace Pms.Infrastructure.Persistence.Migrations
                     b.Property<bool>("IsCorrected")
                         .HasColumnType("bit");
 
+                    b.Property<bool>("IsLate")
+                        .HasColumnType("bit");
+
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
                         .IsRequired()

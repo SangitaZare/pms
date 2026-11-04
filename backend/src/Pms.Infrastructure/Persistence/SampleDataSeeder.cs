@@ -211,6 +211,7 @@ public static class SampleDataSeeder
             record.Status = AttendanceStatus.MissedCheckout;   // never checked out: worked time stays empty until HR corrects it
         }
 
+        record.IsLate = LateMarkCalculator.IsLate(record.CheckInUtc, settings.LateAfterMinutes, nonWorkingDay: false, onFullDayLeave: false, onFirstHalfLeave: false);
         db.AttendanceRecords.Add(record);
     }
 }

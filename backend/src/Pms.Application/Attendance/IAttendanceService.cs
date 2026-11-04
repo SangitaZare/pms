@@ -27,6 +27,9 @@ public interface IAttendanceService
     /// <summary>The same rows as the report, all of them rather than one page, as a UTF-8 CSV file.</summary>
     Task<byte[]> ExportReportCsvAsync(AttendanceReportQuery query, CancellationToken ct = default);
 
+    /// <summary>For each employee with attendance in the month (as "yyyy-MM", the current month when null): days worked and how many were late.</summary>
+    Task<LateSummaryDto> GetLateSummaryAsync(string? month, CancellationToken ct = default);
+
     Task<AttendanceDetailDto> GetDetailAsync(int recordId, CancellationToken ct = default);
 
     /// <summary>Replaces check-in, check-out and breaks with a mandatory reason; keeps old and new values and notifies the employee.</summary>

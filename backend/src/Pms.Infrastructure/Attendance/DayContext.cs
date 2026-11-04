@@ -18,7 +18,7 @@ internal sealed class DayContext
         _leavesByEmployee = leavesByEmployee;
     }
 
-    public readonly record struct Facts(bool NonWorkingDay, bool FullDayLeave, bool HalfDayLeave);
+    public readonly record struct Facts(bool NonWorkingDay, bool FullDayLeave, bool HalfDayLeave, bool FirstHalfLeave = false);
 
     public static async Task<DayContext> LoadAsync(PmsDbContext db, DateOnly from, DateOnly to, IReadOnlyCollection<int>? employeeIds, CancellationToken ct)
     {
@@ -50,6 +50,6 @@ internal sealed class DayContext
             return new Facts(true, false, false);
 
         var leave = _leavesByEmployee[employeeId].FirstOrDefault(l => l.FromDate <= date && date <= l.ToDate);
-        return new Facts(false, leave is { IsHalfDay: false }, leave is { IsHalfDay: true });
+        return new Facts(false, leave is { IsHalfDay: false }, leave is { IsHalfDay: true }, leave is { IsHalfDay: true, HalfDaySession: HalfDaySession.FirstHalf });
     }
 }

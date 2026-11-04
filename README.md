@@ -17,7 +17,7 @@ dotnet run --launch-profile https
 In Development the API creates and migrates the `PmsDb` database on start, seeds the roles, departments, leave types and
 settings, and creates demo data. Swagger UI is at `https://localhost:7148/swagger`.
 
-Run the tests: `dotnet test` from `backend/` (581 tests).
+Run the tests: `dotnet test` from `backend/` (616 tests).
 
 ## Run the frontend
 
@@ -40,6 +40,12 @@ Employees can ask HR to correct one of their own days (for example a forgotten c
 check-in and check-out and a reason, HR approve or reject under **Correction requests**, and approving applies the same correction HR can
 make directly (old and new values kept, status recalculated, employee notified). Breaks stay as recorded, the last 30 days can be asked
 about, and nobody decides their own request.
+
+A check-in after the **late-arrival time** (Admin setting, default 9:45 AM IST, to the minute; it can be switched off) is a late mark. It is
+stored on the day when the person checks in, so changing the setting later does not rewrite history, and it is worked out again if HR
+correct the check-in. It does not change the day's status. Weekend and holiday work, a full day of leave and first-half leave are never
+late. Employees see a Late tag and a monthly count; HR see Late tags and a Late only filter in the attendance report (and the CSV, which has
+a Late column), and a **Late arrivals** tab with each person's days worked, late days and late rate for a month.
 
 HR and Admin can post **announcements** (title, text, an optional last day to show it, and a pin). Everyone is notified when one is
 posted (editing does not notify again), employees see the latest on their dashboard and all of them under Announcements, and an

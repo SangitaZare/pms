@@ -29,7 +29,7 @@ describe('HelpComponent', () => {
     role = 'Employee';
     tour.open.mockReset();
     rules.get.mockReset();
-    rules.get.mockReturnValue(of({ requiredWorkMinutes: 540, shortDayMinutes: 420, halfDayMinutes: 270, lunchLimitMinutes: 60, teaLimitMinutes: 20 }));
+    rules.get.mockReturnValue(of({ requiredWorkMinutes: 540, shortDayMinutes: 420, halfDayMinutes: 270, lunchLimitMinutes: 60, teaLimitMinutes: 20, lateAfterMinutes: 585 }));
     TestBed.configureTestingModule({
       providers: [
         { provide: TourService, useValue: tour },

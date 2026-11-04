@@ -18,7 +18,7 @@ public class AttendanceExportTests : AttendanceTestBase
         var csv = await Service.ExportReportCsvAsync(new AttendanceReportQuery(D(3), D(3)));
 
         Assert.Equal(new byte[] { 0xEF, 0xBB, 0xBF }, csv[..3]);
-        Assert.StartsWith("Employee code,Employee,Date,Check in (IST),Check out (IST),Break (h:mm),Worked (h:mm),Worked (hours),Status,Corrected by HR,Break limit exceeded", Text(csv));
+        Assert.StartsWith("Employee code,Employee,Date,Check in (IST),Check out (IST),Break (h:mm),Worked (h:mm),Worked (hours),Status,Late,Corrected by HR,Break limit exceeded", Text(csv));
     }
 
     [Fact]
@@ -31,7 +31,7 @@ public class AttendanceExportTests : AttendanceTestBase
         var lines = Lines(await Service.ExportReportCsvAsync(new AttendanceReportQuery(D(3), D(3), Status: AttendanceStatus.FullDay)));
 
         Assert.Equal(2, lines.Length);   // header + Rahul
-        Assert.EndsWith(",Rahul Patil,2026-11-03,09:30,18:30,1:00,8:00,8.00,Full Day,No,No", lines[1].Substring(lines[1].IndexOf(',') + 0));
+        Assert.EndsWith(",Rahul Patil,2026-11-03,09:30,18:30,1:00,8:00,8.00,Full Day,No,No,No", lines[1].Substring(lines[1].IndexOf(',') + 0));
     }
 
     [Theory]
@@ -73,7 +73,7 @@ public class AttendanceExportTests : AttendanceTestBase
         var lines = Lines(await Service.ExportReportCsvAsync(new AttendanceReportQuery(D(3), D(3), EmployeeId: Sneha.Id)));
 
         Assert.Single(lines.Skip(1));
-        Assert.EndsWith(",Sneha Kulkarni,2026-11-03,,,,,,Absent,No,No", lines[1].Substring(lines[1].IndexOf(',')));
+        Assert.EndsWith(",Sneha Kulkarni,2026-11-03,,,,,,Absent,No,No,No", lines[1].Substring(lines[1].IndexOf(',')));
     }
 
     [Fact]

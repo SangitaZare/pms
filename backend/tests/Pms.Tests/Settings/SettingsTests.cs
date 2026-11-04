@@ -40,7 +40,7 @@ public class SettingsTests : TestWorld
 
         Assert.Equal(new WorkSettingsDto(420, 300, 180, 60, 10), saved);
         Assert.Equal(saved, await _settings.GetAsync());
-        Assert.Equal(5, await Db.SystemSettings.CountAsync());
+        Assert.Equal(6, await Db.SystemSettings.CountAsync());
     }
 
     [Fact]
@@ -53,7 +53,7 @@ public class SettingsTests : TestWorld
         await _settings.UpdateAsync(Spec with { LunchLimitMinutes = 50 });
 
         var after = await Db.SystemSettings.AsNoTracking().ToDictionaryAsync(s => s.Key, s => s.UpdatedAtUtc);
-        Assert.Equal(5, after.Count);
+        Assert.Equal(6, after.Count);
         Assert.True(after["LunchLimitMinutes"] > before["LunchLimitMinutes"]);
         Assert.Equal(before["TeaLimitMinutes"], after["TeaLimitMinutes"]);   // untouched rows keep their time
     }

@@ -55,14 +55,16 @@ export interface TodayAttendance {
   recordId: number | null; checkInUtc: string | null; checkOutUtc: string | null;
   workedSeconds: number; workedMinutes: number; breakMinutes: number; requiredMinutes: number; remainingMinutes: number;
   expectedLeaveTimeUtc: string | null; projectedStatus: AttendanceStatus | null; breaks: BreakItem[];
+  /** Checked in after the late-arrival time. */
+  isLate: boolean;
 }
 export interface AttendanceDay {
   date: string; recordId: number | null; checkInUtc: string | null; checkOutUtc: string | null;
-  breakMinutes: number | null; workedMinutes: number | null; status: AttendanceStatus; isCorrected: boolean; breakLimitExceeded: boolean;
+  breakMinutes: number | null; workedMinutes: number | null; status: AttendanceStatus; isCorrected: boolean; breakLimitExceeded: boolean; isLate: boolean;
 }
 export interface Timesheet {
   month: string; rows: AttendanceDay[];
-  summary: { fullDays: number; shortDays: number; halfDays: number; absentDays: number; leaveDays: number; extraDays: number; missedCheckouts: number; totalWorkedMinutes: number };
+  summary: { fullDays: number; shortDays: number; halfDays: number; absentDays: number; leaveDays: number; extraDays: number; missedCheckouts: number; totalWorkedMinutes: number; lateDays: number };
 }
 export interface LiveRow {
   employeeId: number; employeeCode: string; employeeName: string; department: string; checkInUtc: string | null;
@@ -73,8 +75,11 @@ export interface LiveAttendance { asOfUtc: string; summary: LiveSummary; rows: L
 export interface AttendanceReportRow {
   recordId: number | null; employeeId: number; employeeCode: string; employeeName: string; date: string;
   checkInUtc: string | null; checkOutUtc: string | null; breakMinutes: number | null; workedMinutes: number | null;
-  status: AttendanceStatus; isCorrected: boolean; breakLimitExceeded: boolean;
+  status: AttendanceStatus; isCorrected: boolean; breakLimitExceeded: boolean; isLate: boolean;
 }
+export interface LateSummaryRow { employeeId: number; employeeCode: string; employeeName: string; department: string; daysWorked: number; lateDays: number; }
+/** lateAfterMinutes is the current cut-off in minutes after midnight (IST); 1440 means late marks are off. */
+export interface LateSummary { month: string; lateAfterMinutes: number; rows: LateSummaryRow[]; }
 export interface AttendanceDetail {
   recordId: number; employeeId: number; employeeCode: string; employeeName: string; date: string;
   checkInUtc: string; checkOutUtc: string | null; workedMinutes: number; breakMinutes: number; status: AttendanceStatus;
@@ -155,4 +160,6 @@ export interface HrDashboard {
 // ---- settings ----
 export interface WorkSettings {
   requiredWorkMinutes: number; shortDayMinutes: number; halfDayMinutes: number; lunchLimitMinutes: number; teaLimitMinutes: number;
+  /** The time of day after which a check-in is late, in minutes after midnight (IST). 1440 turns late marks off. */
+  lateAfterMinutes: number;
 }

@@ -6,7 +6,8 @@ public record WorkSettings(
     int ShortDayMinutes = 360,
     int HalfDayMinutes = 240,
     int LunchLimitMinutes = 45,
-    int TeaLimitMinutes = 15)
+    int TeaLimitMinutes = 15,
+    int LateAfterMinutes = LateMarkCalculator.DefaultLateAfterMinutes)
 {
     public static WorkSettings Default { get; } = new();
 }

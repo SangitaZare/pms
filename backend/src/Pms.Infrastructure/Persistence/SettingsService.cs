@@ -19,7 +19,8 @@ public class SettingsService(PmsDbContext db, IWorkSettingsProvider provider, IC
             [SettingKeys.ShortDayMinutes] = settings.ShortDayMinutes,
             [SettingKeys.HalfDayMinutes] = settings.HalfDayMinutes,
             [SettingKeys.LunchLimitMinutes] = settings.LunchLimitMinutes,
-            [SettingKeys.TeaLimitMinutes] = settings.TeaLimitMinutes
+            [SettingKeys.TeaLimitMinutes] = settings.TeaLimitMinutes,
+            [SettingKeys.LateAfterMinutes] = settings.LateAfterMinutes
         };
 
         var stored = await db.SystemSettings.Where(s => values.Keys.Contains(s.Key)).ToDictionaryAsync(s => s.Key, ct);
@@ -46,5 +47,5 @@ public class SettingsService(PmsDbContext db, IWorkSettingsProvider provider, IC
     }
 
     private static WorkSettingsDto ToDto(WorkSettings s) =>
-        new(s.RequiredWorkMinutes, s.ShortDayMinutes, s.HalfDayMinutes, s.LunchLimitMinutes, s.TeaLimitMinutes);
+        new(s.RequiredWorkMinutes, s.ShortDayMinutes, s.HalfDayMinutes, s.LunchLimitMinutes, s.TeaLimitMinutes, s.LateAfterMinutes);
 }

@@ -66,6 +66,12 @@ public class AttendanceController(IAttendanceService attendance) : ControllerBas
     public async Task<ActionResult<PagedResult<AttendanceReportRowDto>>> Report([FromQuery] AttendanceReportQuery query, CancellationToken ct) =>
         await attendance.GetReportAsync(query, ct);
 
+    /// <summary>Days worked and late arrivals per employee for a month, e.g. ?month=2026-11 (the current month when omitted). Most late days first.</summary>
+    [HttpGet("late-summary")]
+    [Authorize(Roles = Managers)]
+    public async Task<ActionResult<LateSummaryDto>> LateSummary([FromQuery] string? month, CancellationToken ct) =>
+        await attendance.GetLateSummaryAsync(month, ct);
+
     /// <summary>The report as a CSV file (opens in Excel): same filters and range limit, every matching row, no paging.</summary>
     [HttpGet("export")]
     [Authorize(Roles = Managers)]
