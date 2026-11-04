@@ -24,6 +24,7 @@ export const routes: Routes = [
       { path: 'leaves', canActivate: [roleGuard('Employee', 'HR')], loadComponent: () => import('./features/leaves/leaves.page').then(m => m.LeavesComponent) },
       { path: 'calendar', loadComponent: () => import('./features/calendar/calendar.page').then(m => m.CalendarComponent) },
       { path: 'notifications', loadComponent: () => import('./features/notifications/notifications.page').then(m => m.NotificationsComponent) },
+      { path: 'help', loadComponent: () => import('./features/help/help.page').then(m => m.HelpComponent) },
       { path: 'profile', loadComponent: () => import('./features/profile/profile.page').then(m => m.ProfileComponent) },
 
       { path: 'hr/employees', canActivate: [roleGuard('HR', 'Admin')], loadComponent: () => import('./features/hr/employees.page').then(m => m.EmployeesComponent) },

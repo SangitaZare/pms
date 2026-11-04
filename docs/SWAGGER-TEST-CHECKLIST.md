@@ -1,6 +1,6 @@
 # PMS Backend: Swagger Test Checklist
 
-Manual acceptance test for the whole API, done in Swagger UI. **218 checks**. Each has an ID (A1, B3 ...) so a
+Manual acceptance test for the whole API, done in Swagger UI. **219 checks**. Each has an ID (A1, B3 ...) so a
 failure can be reported as "B3 failed: got 500".
 
 How to read a line: `- [ ] **ID** action → expected result`. Tick the box when it behaves as written.
@@ -404,6 +404,7 @@ Use Rahul (he has 2 unread from the demo data, more from your tests).
 
 ## 11. Cross-cutting checks
 
+- [ ] **K1a** `GET /api/work-rules` as Rahul, Priya and the Admin → **200** with `requiredWorkMinutes`, `shortDayMinutes`, `halfDayMinutes`, `lunchLimitMinutes`, `teaLimitMinutes` (the same values as `GET /api/settings`, which stays **403** for Rahul and Priya). Without a token → **401**. After the Admin changes a value in `PUT /api/settings`, the Help page quotes the new number.
 - [ ] **K1** **Roles at a glance** (each must be 403 for the wrong person): Employee on `/api/employees`, `/api/attendance/live`, `/api/attendance/report`, `/api/leaves` (list), `/api/dashboard/hr`, `POST /api/calendar/events`; HR on `/api/settings` and `PUT /api/leave-types/{id}`; Admin on `/api/attendance/today`, `/api/leaves/balance`, `/api/dashboard/employee`.
 - [ ] **K2** **Not found:** unknown ids on `GET /api/employees/{id}`, `GET /api/attendance/{id}`, leave approve/reject/revoke/cancel, calendar `PUT/DELETE`, notification `read` → all **404**, never 500.
 - [ ] **K3** **Validation shape:** pick five different 400 responses. Each is JSON with `errors.<fieldName>` in camelCase and a readable message under it.

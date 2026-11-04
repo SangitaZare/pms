@@ -32,6 +32,10 @@ npm start          # http://localhost:4200
 The dev server proxies `/api` to `https://localhost:7148` (see `frontend/proxy.conf.json`), so there is nothing to configure.
 Sign in with one of the demo logins below. Employees, HR and the Admin each get their own dashboard and menu.
 
+New people see a short welcome tour the first time they sign in on a browser, and everyone has a **Help** page in the menu
+(answers for their role, a search box, and a button to replay the tour). The numbers it quotes (required hours, break limits) are read
+from the company's settings through `GET /api/work-rules`, so they stay correct when the Admin changes them.
+
 Unit tests: `npx ng test --watch=false`. Production build: `npx ng build`.
 
 ## Demo logins (Development only)
