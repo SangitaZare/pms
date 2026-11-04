@@ -40,13 +40,19 @@ import { TodayCardComponent } from './today-card.component';
             @if (s.summary.extraDays) { <span class="b-blue badge">{{ s.summary.extraDays }} Extra day</span> }
           </div>
 
-          @if (s.rows.length === 0) {
+          @if (s.rows.length === 0 && !pendingToday()) {
             <div class="empty">No attendance for {{ label() }} yet</div>
           } @else {
             <div class="table-scroll">
               <table class="tbl">
                 <thead><tr><th>Date</th><th>Check in</th><th>Check out</th><th>Break</th><th>Worked</th><th>Status</th></tr></thead>
                 <tbody>
+                  @if (pendingToday()) {
+                    <tr>
+                      <td>{{ today | weekdayDate }}</td><td>—</td><td>—</td><td>—</td><td>—</td>
+                      <td><span class="badge b-slate">Today</span></td>
+                    </tr>
+                  }
                   @for (r of s.rows; track r.date) {
                     <tr [class.off]="r.status === 'HolidayWeekend'">
                       <td>{{ r.date | weekdayDate }}</td>
@@ -96,6 +102,13 @@ export class AttendanceComponent {
   protected readonly sheet = signal<Timesheet | null>(null);
   protected readonly failed = signal(false);
   protected readonly duration = formatDuration;
+  protected readonly today = todayIst();
+
+  /** The API leaves today out until a record exists; show it as an open row so the current month starts at today. */
+  protected readonly pendingToday = computed(() => {
+    const s = this.sheet();
+    return this.month() === this.currentMonth && s !== null && !s.rows.some(r => r.date === this.today);
+  });
 
   protected readonly label = computed(() => monthLabel(this.month()));
   protected readonly isCurrent = computed(() => this.month() >= this.currentMonth);
