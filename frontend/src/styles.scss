@@ -112,6 +112,8 @@ button { font-family: inherit; }
 .tbl td { padding: 13px 14px; border-top: 1px solid var(--divider); vertical-align: middle; }
 // Tables sit in a scrolling card on phones; keep each cell on one line rather than wrapping dates and times.
 @media (max-width: 600px) { .tbl th, .tbl td { white-space: nowrap; } }
+// Header action buttons collapse to just their icon on phones so the page title keeps its room.
+@media (max-width: 600px) { .topbar .btn-label { display: none; } }
 .table-scroll { overflow-x: auto; }
 
 // Buttons

@@ -109,7 +109,8 @@ interface NavSection { heading: string | null; items: NavItem[]; }
       .sidebar { position: fixed; left: 0; top: 0; transform: translateX(-100%); transition: transform .2s ease; }
       .sidebar.open { transform: translateX(0); box-shadow: 0 10px 30px rgba(15, 23, 42, .15); }
       .menu-btn { display: inline-flex; }
-      .topbar { padding: 0 16px; }
+      .topbar { padding: 0 12px; gap: 6px; }
+      .right { gap: 4px; }
       .user-name { display: none; }
     }
   `]
