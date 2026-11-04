@@ -165,7 +165,7 @@ export class ShellComponent {
         }
       : { heading: 'ACCOUNT', items: common };
 
-    return [{ heading: 'HR WORKSPACE', items: hr }, own];
+    return [{ heading: role === 'Admin' ? 'ADMIN' : 'HR WORKSPACE', items: hr }, own];
   });
 
   constructor() {
