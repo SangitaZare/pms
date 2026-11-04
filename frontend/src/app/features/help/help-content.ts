@@ -51,8 +51,9 @@ export function helpSections(role: Role, rules: WorkSettings): HelpSection[] {
       ]
     },
     {
-      id: 'calendar', title: 'Calendar and notifications', summary: 'Holidays, events, birthdays and alerts.',
+      id: 'calendar', title: 'Calendar, announcements and notifications', summary: 'Holidays, events, company notices and alerts.',
       items: [
+        { question: 'Where do I find company announcements?', answer: 'Open Announcements in the menu. Pinned ones are at the top. The latest few also show on your Dashboard, and you get a notification when a new one is posted. An announcement disappears on its own after the last day HR chose to show it.' },
         { question: 'What does the calendar show?', answer: 'Company holidays (red), events (blue), people on leave (green), birthdays (purple) and work anniversaries (orange). Click an item for details, use the arrows to change month, and press Today to come back.' },
         { question: 'What are notifications?', answer: 'The bell shows decisions on your leave, corrections to your attendance and other updates. The number is how many you have not read. Open Notifications to read them or mark them all as read.' }
       ]
@@ -91,6 +92,14 @@ export function helpSections(role: Role, rules: WorkSettings): HelpSection[] {
         { question: 'How do I approve or reject leave?', answer: 'Leave approvals lists the requests. Approve with an optional comment, or Reject with a required comment. The employee is notified either way.' },
         { question: 'Can I undo an approval?', answer: 'Yes, you can revoke approved leave that has not started yet. Leave that has already started cannot be revoked.' },
         { question: 'What if two people decide at once?', answer: 'The second person sees a message that the request was just updated. Refresh and check its new state.' }
+      ]
+    },
+    {
+      id: 'hr-announcements', title: 'Announcements', summary: 'Telling everyone something.',
+      items: [
+        { question: 'How do I post an announcement?', answer: 'Announcements, then New announcement. Write a title and the text, optionally choose a last day to show it and pin it to the top, and press Post. Everyone else gets a notification straight away.' },
+        { question: 'Can I change or remove one?', answer: 'Yes. Use Edit or Delete on the announcement. Editing does not notify people again, so post a new one if the change matters to everyone.' },
+        { question: 'What happens when the last day passes?', answer: 'It stops showing for employees automatically. Tick Show expired announcements to see old ones, edit the date to bring one back, or delete it. With no last day it stays until you delete it.' }
       ]
     },
     {

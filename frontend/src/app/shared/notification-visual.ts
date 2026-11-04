@@ -11,6 +11,7 @@ export function notificationVisual(type: NotificationType): NotificationVisual {
     case 'LeaveApplied': return { icon: 'leaves', bg: '#E0E7FF', fg: '#4338CA' };
     case 'LeaveCancelledByEmployee':
     case 'LeaveCancelledByHr': return { icon: 'calendar', bg: '#F1F5F9', fg: '#475569' };
+    case 'Announcement': return { icon: 'megaphone', bg: '#F3E8FF', fg: '#7E22CE' };
     case 'CalendarItemAdded': return { icon: 'calendar', bg: '#DBEAFE', fg: '#1D4ED8' };
     case 'AttendanceCorrected':
     case 'MissedCheckout': return { icon: 'clock', bg: '#F1F5F9', fg: '#475569' };

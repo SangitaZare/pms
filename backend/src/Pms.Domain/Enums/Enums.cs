@@ -30,5 +30,6 @@ public enum NotificationType
     LeaveCancelledByHr = 5,
     AttendanceCorrected = 6,
     MissedCheckout = 7,
-    CalendarItemAdded = 8
+    CalendarItemAdded = 8,
+    Announcement = 9
 }

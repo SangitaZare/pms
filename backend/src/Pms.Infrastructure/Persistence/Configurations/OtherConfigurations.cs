@@ -18,6 +18,17 @@ public class CalendarEventConfiguration : IEntityTypeConfiguration<CalendarEvent
     }
 }
 
+public class AnnouncementConfiguration : IEntityTypeConfiguration<Announcement>
+{
+    public void Configure(EntityTypeBuilder<Announcement> b)
+    {
+        b.Property(x => x.Title).HasMaxLength(100).IsRequired();
+        b.Property(x => x.Body).HasMaxLength(2000).IsRequired();
+        b.HasIndex(x => new { x.IsPinned, x.CreatedAtUtc });
+        b.HasOne<Employee>().WithMany().HasForeignKey(x => x.CreatedByEmployeeId).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
 public class NotificationConfiguration : IEntityTypeConfiguration<Notification>
 {
     public void Configure(EntityTypeBuilder<Notification> b)

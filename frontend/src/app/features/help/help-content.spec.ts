@@ -13,12 +13,12 @@ describe('help content', () => {
   });
 
   it('gives HR the employee sections and the team sections', () => {
-    expect(ids('HR')).toEqual(expect.arrayContaining(['attendance', 'leaves', 'hr-people', 'hr-attendance', 'hr-leaves', 'hr-calendar']));
+    expect(ids('HR')).toEqual(expect.arrayContaining(['attendance', 'leaves', 'hr-people', 'hr-attendance', 'hr-leaves', 'hr-announcements', 'hr-calendar']));
     expect(ids('HR')).not.toContain('admin-settings');
   });
 
   it('gives Admin the team sections and settings, but nothing about clocking in or applying for leave', () => {
-    expect(ids('Admin')).toEqual(['hr-people', 'hr-attendance', 'hr-leaves', 'hr-calendar', 'admin-settings']);
+    expect(ids('Admin')).toEqual(['hr-people', 'hr-attendance', 'hr-leaves', 'hr-announcements', 'hr-calendar', 'admin-settings']);
   });
 
   it('quotes the real hours and break limits of the company', () => {

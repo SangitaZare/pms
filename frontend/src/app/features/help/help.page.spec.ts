@@ -42,7 +42,7 @@ describe('HelpComponent', () => {
   it('shows the sections for the role with the real numbers of the company', () => {
     const f = render();
 
-    expect(titles(f)).toEqual(['Getting started', 'Attendance', 'Leaves', 'Calendar and notifications', 'Your account']);
+    expect(titles(f)).toEqual(['Getting started', 'Attendance', 'Leaves', 'Calendar, announcements and notifications', 'Your account']);
     expect(root(f).textContent).toContain('Full Day: 9h 00m or more');
   });
 

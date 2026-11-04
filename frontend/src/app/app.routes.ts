@@ -22,6 +22,7 @@ export const routes: Routes = [
       { path: 'attendance', canActivate: [roleGuard('Employee', 'HR')], loadComponent: () => import('./features/attendance/attendance.page').then(m => m.AttendanceComponent) },
       { path: 'leaves/apply', redirectTo: 'leaves' },
       { path: 'leaves', canActivate: [roleGuard('Employee', 'HR')], loadComponent: () => import('./features/leaves/leaves.page').then(m => m.LeavesComponent) },
+      { path: 'announcements', loadComponent: () => import('./features/announcements/announcements.page').then(m => m.AnnouncementsComponent) },
       { path: 'calendar', loadComponent: () => import('./features/calendar/calendar.page').then(m => m.CalendarComponent) },
       { path: 'notifications', loadComponent: () => import('./features/notifications/notifications.page').then(m => m.NotificationsComponent) },
       { path: 'help', loadComponent: () => import('./features/help/help.page').then(m => m.HelpComponent) },

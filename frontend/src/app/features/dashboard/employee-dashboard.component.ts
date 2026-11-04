@@ -1,7 +1,8 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { EmployeeDashboard } from '../../core/api.models';
+import { Announcement, EmployeeDashboard } from '../../core/api.models';
+import { AnnouncementsService } from '../../core/announcements.service';
 import { toApiError } from '../../core/api-error';
 import { AuthService } from '../../core/auth.service';
 import { DashboardService } from '../../core/dashboard.service';
@@ -21,6 +22,21 @@ const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   template: `
     <div class="page">
       <app-today-card (changed)="load()" />
+
+      @if (news().length) {
+        <div class="card">
+          <div class="head"><p class="title">Announcements</p><a class="link" routerLink="/announcements">View all</a></div>
+          @for (a of news(); track a.id) {
+            <a class="req news" routerLink="/announcements">
+              <div class="news-text">
+                <p class="strong" style="font-size: 13.5px">@if (a.isPinned) { <span class="pin">Pinned</span> } {{ a.title }}</p>
+                <p class="faint excerpt">{{ a.body }}</p>
+              </div>
+              <span class="faint" style="font-size: 12.5px; white-space: nowrap">{{ a.createdAtUtc | istDayMonth }}</span>
+            </a>
+          }
+        </div>
+      }
 
       @if (data(); as d) {
         <div class="row">
@@ -137,6 +153,11 @@ const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
     .head { padding: 18px 22px; border-bottom: 1px solid var(--divider); display: flex; justify-content: space-between; align-items: center; }
     .req { padding: 14px 22px; border-bottom: 1px solid var(--divider); display: flex; justify-content: space-between; align-items: center; gap: 12px; }
     .req:last-child { border-bottom: 0; }
+    a.news { color: inherit; text-decoration: none; }
+    a.news:hover { background: var(--bg); }
+    .news-text { min-width: 0; }
+    .excerpt { font-size: 12.5px; margin-top: 3px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+    .pin { font-size: 11px; font-weight: 700; color: #4338CA; background: #E0E7FF; border-radius: 999px; padding: 1px 8px; margin-right: 6px; }
   `]
 })
 export class EmployeeDashboardComponent {
@@ -148,6 +169,8 @@ export class EmployeeDashboardComponent {
 
   protected readonly data = signal<EmployeeDashboard | null>(null);
   protected readonly failed = signal(false);
+  /** The latest few announcements; the card simply does not show if there are none or they cannot be loaded. */
+  protected readonly news = signal<Announcement[]>([]);
   protected readonly duration = formatDuration;
 
   /** The breaks come from the live Today card, so they update the moment one starts or ends. */
@@ -172,6 +195,7 @@ export class EmployeeDashboardComponent {
     const first = this.auth.user()?.firstName ?? '';
     this.header.set(`${greeting()}, ${first}`, longDate());
     this.load();
+    inject(AnnouncementsService).list({ take: 3 }).subscribe({ next: a => this.news.set(a), error: () => undefined });
   }
 
   protected load(): void {
