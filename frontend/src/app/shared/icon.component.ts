@@ -2,7 +2,7 @@ import { Component, input } from '@angular/core';
 
 export type IconName =
   | 'grid' | 'clock' | 'leaves' | 'calendar' | 'bell' | 'user' | 'logout' | 'building' | 'approvals' | 'settings'
-  | 'back' | 'menu' | 'chevron-left' | 'chevron-right' | 'plus' | 'close' | 'eye' | 'eye-off' | 'check' | 'search' | 'lock' | 'download' | 'help' | 'megaphone';
+  | 'back' | 'menu' | 'chevron-left' | 'chevron-right' | 'plus' | 'close' | 'eye' | 'eye-off' | 'check' | 'search' | 'lock' | 'download' | 'help' | 'megaphone' | 'edit';
 
 /** The design's line icons (24-unit grid, 2px stroke), drawn inline so they take the surrounding text colour. */
 @Component({
@@ -33,6 +33,7 @@ export type IconName =
         @case ('search') { <circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/> }
         @case ('download') { <path d="M12 4v11"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/> }
         @case ('megaphone') { <path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 6a9 9 0 0 1 0 12"/> }
+        @case ('edit') { <path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/> }
         @case ('help') { <circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7"/><path d="M12 17h.01"/> }
         @case ('lock') { <rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/> }
       }

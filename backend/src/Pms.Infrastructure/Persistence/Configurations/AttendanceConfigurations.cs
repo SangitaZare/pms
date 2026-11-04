@@ -39,3 +39,22 @@ public class AttendanceCorrectionConfiguration : IEntityTypeConfiguration<Attend
         b.HasOne<Employee>().WithMany().HasForeignKey(x => x.CorrectedByEmployeeId).OnDelete(DeleteBehavior.Restrict);
     }
 }
+
+public class CorrectionRequestConfiguration : IEntityTypeConfiguration<CorrectionRequest>
+{
+    public void Configure(EntityTypeBuilder<CorrectionRequest> b)
+    {
+        b.Property(x => x.Reason).HasMaxLength(500).IsRequired();
+        b.Property(x => x.ReviewComment).HasMaxLength(500);
+        b.Property(x => x.RowVersion).IsRowVersion();
+
+        // A day can have only one open request, even if two clicks or two tabs arrive together.
+        b.HasIndex(x => x.AttendanceRecordId).IsUnique().HasFilter("[Status] = 'Pending'");
+        b.HasIndex(x => new { x.EmployeeId, x.CreatedAtUtc });
+        b.HasIndex(x => x.Status);
+
+        b.HasOne<Employee>().WithMany().HasForeignKey(x => x.EmployeeId).OnDelete(DeleteBehavior.Restrict);
+        b.HasOne<AttendanceRecord>().WithMany().HasForeignKey(x => x.AttendanceRecordId).OnDelete(DeleteBehavior.Restrict);
+        b.HasOne<Employee>().WithMany().HasForeignKey(x => x.ReviewedByEmployeeId).OnDelete(DeleteBehavior.Restrict);
+    }
+}

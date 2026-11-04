@@ -152,6 +152,7 @@ export class ShellComponent {
       { label: 'Employees', path: '/hr/employees', icon: 'building' },
       { label: 'Attendance', path: '/hr/attendance', icon: 'clock' },
       { label: 'Leave approvals', path: '/hr/leaves', icon: 'approvals' },
+      { label: 'Correction requests', path: '/hr/corrections', icon: 'edit' },
       { label: 'Calendar', path: '/calendar', icon: 'calendar' },
       { label: 'Announcements', path: '/announcements', icon: 'megaphone' },
       ...(role === 'Admin' ? [{ label: 'Settings', path: '/admin/settings', icon: 'settings' as IconName }] : [])

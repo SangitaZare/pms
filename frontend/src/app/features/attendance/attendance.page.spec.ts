@@ -1,8 +1,10 @@
 import { TestBed } from '@angular/core/testing';
+import { MatDialog } from '@angular/material/dialog';
 import { of } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AttendanceDay, Timesheet, TodayAttendance } from '../../core/api.models';
 import { AttendanceService } from '../../core/attendance.service';
+import { CorrectionRequestsService } from '../../core/correction-requests.service';
 import { NotifyService } from '../../core/notify.service';
 import { AttendanceComponent } from './attendance.page';
 
@@ -35,7 +37,10 @@ describe('AttendanceComponent timesheet', () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date(NOW));
     TestBed.configureTestingModule({
-      providers: [{ provide: AttendanceService, useValue: api }, { provide: NotifyService, useValue: { success: vi.fn(), error: vi.fn() } }]
+      providers: [
+        { provide: AttendanceService, useValue: api }, { provide: NotifyService, useValue: { success: vi.fn(), error: vi.fn() } },
+        { provide: CorrectionRequestsService, useValue: { mine: () => of([]) } }, { provide: MatDialog, useValue: { open: vi.fn() } }
+      ]
     });
   });
   afterEach(() => vi.useRealTimers());

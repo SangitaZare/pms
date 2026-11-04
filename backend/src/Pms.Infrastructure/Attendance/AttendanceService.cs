@@ -19,7 +19,7 @@ public partial class AttendanceService(
     IWorkSettingsProvider settingsProvider,
     INotificationPublisher notifier,
     TimeProvider clock,
-    ILogger<AttendanceService> log) : IAttendanceService, IMissedCheckoutProcessor
+    ILogger<AttendanceService> log) : IAttendanceService, IMissedCheckoutProcessor, ICorrectionRequestService
 {
     private DateTime Now => clock.GetUtcNow().UtcDateTime;
     private DateOnly Today => IstTime.ToIstDate(Now);

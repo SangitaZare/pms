@@ -13,6 +13,9 @@ public enum AttendanceStatus
     MissedCheckout = 8
 }
 
+/// <summary>An employee's request for HR to correct a day. Only Pending can change: it is decided, or the employee cancels it.</summary>
+public enum CorrectionRequestStatus { Pending = 0, Approved = 1, Rejected = 2, Cancelled = 3 }
+
 public enum BreakType { Lunch = 1, Tea = 2, Personal = 3 }
 
 public enum LeaveStatus { Pending = 0, Approved = 1, Rejected = 2, Cancelled = 3 }
@@ -31,5 +34,8 @@ public enum NotificationType
     AttendanceCorrected = 6,
     MissedCheckout = 7,
     CalendarItemAdded = 8,
-    Announcement = 9
+    Announcement = 9,
+    CorrectionRequested = 10,
+    CorrectionApproved = 11,
+    CorrectionRejected = 12
 }

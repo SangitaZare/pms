@@ -35,7 +35,8 @@ export function helpSections(role: Role, rules: WorkSettings): HelpSection[] {
         { question: 'How do breaks work?', answer: `Press Start Break, choose Lunch, Tea or Personal, and press End Break when you are back. Lunch is limited to ${formatDuration(rules.lunchLimitMinutes)} and Tea to ${formatDuration(rules.teaLimitMinutes)} per break; Personal has no limit. Going over a limit is flagged with a "!" but never blocked.` },
         { question: 'How is my day judged?', answer: `Full Day: ${hours} or more worked. Short Day: ${short} up to just under ${hours}. Half Day: ${half} up to just under ${short}. Less than ${half} counts as Absent. Break time is not counted as worked time.` },
         { question: 'What if I check out early?', answer: 'If your worked time would make the day a Short Day or less, PMS asks you to confirm before it checks you out, so it cannot happen by accident.' },
-        { question: 'I forgot to check out.', answer: 'A day still open at 11:59 PM IST is closed automatically as Missed Checkout. Ask HR to correct it; they fix your times and you get a notification.' },
+        { question: 'I forgot to check out.', answer: 'A day still open at 11:59 PM IST is closed automatically as Missed Checkout. Open Attendance and press Request correction on that day (see the next question).' },
+        { question: 'How do I ask for a correction?', answer: 'Open Attendance and press Request correction on the day. Enter the right check-in and check-out times (IST) and a reason of at least 10 characters, then send. HR is notified, and you get a notification when they approve or reject it (with their comment). You can cancel a request while it is waiting. Your breaks stay as recorded. You can ask about the last 30 days, one request per day at a time, and not for today while you are still checked in. For a day with no attendance record at all, or an older day, tell HR directly.' },
         { question: 'What do the other statuses mean?', answer: 'On Leave: you had approved leave. Weekend or holiday: no work was expected. Extra Day: you worked on a weekend or holiday (no penalty). In progress: today, not finished yet. Today appears in your timesheet as an open row until the day is recorded.' }
       ]
     },
@@ -63,7 +64,7 @@ export function helpSections(role: Role, rules: WorkSettings): HelpSection[] {
       items: [
         { question: 'How do I change my password?', answer: 'Open Profile and choose Change password. The rules for a good password are shown on that page.' },
         { question: 'I forgot my password or I am locked out.', answer: 'Too many wrong attempts lock the account for a while. Ask HR to unlock it or reset your password; you will be asked to choose a new one when you sign in.' },
-        { question: 'Something looks wrong in my attendance.', answer: 'Tell HR. They can correct check-in, check-out and breaks with a reason, and you are notified when they do.' }
+        { question: 'Something looks wrong in my attendance.', answer: 'Press Request correction on that day in Attendance. For anything a request cannot cover (older days, breaks), tell HR: they can correct check-in, check-out and breaks with a reason, and you are notified when they do.' }
       ]
     }
   ];
@@ -83,7 +84,8 @@ export function helpSections(role: Role, rules: WorkSettings): HelpSection[] {
         { question: 'How do I see who is in today?', answer: 'Attendance, then Live today, shows who has checked in, who is on a break, who is on leave and who has not checked in. The Dashboard shows the same numbers.' },
         { question: 'How do I get a report for a period?', answer: 'Attendance, then Date-range report. Pick the dates (up to 93 days) and optionally an employee or a status. Days with no record appear as Absent or On Leave.' },
         { question: 'How do I export it?', answer: 'Press Export CSV on the report. You get every row for your filters, not just the visible page. Worked time is given as h:mm and as decimal hours; add up the decimal column in Excel for totals.' },
-        { question: 'How do I correct a record?', answer: 'Press Correct on a row, fix check-in, check-out and breaks, and give a reason. The old and new values are kept, the status is recalculated, and the employee is notified.' }
+        { question: 'How do I correct a record?', answer: 'Press Correct on a row, fix check-in, check-out and breaks, and give a reason. The old and new values are kept, the status is recalculated, and the employee is notified.' },
+        { question: 'How do I handle correction requests from employees?', answer: 'Open Correction requests in the menu. Each shows what is recorded, the times the employee asked for, and their reason. Approve to apply the times as a correction (the old and new values are kept, the status is recalculated, and the employee is notified), or Reject with a comment they will read. Breaks stay as recorded; if the requested times would not fit around them, reject it and use Correct to fix the day. You cannot decide your own request: another HR or the Admin does.' }
       ]
     },
     {

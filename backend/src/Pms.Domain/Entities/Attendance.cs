@@ -42,3 +42,26 @@ public class AttendanceCorrection : BaseEntity
     public string Reason { get; set; } = string.Empty;
     public DateTime CorrectedAtUtc { get; set; }
 }
+
+/// <summary>
+/// An employee asking for one of their own days to be corrected. The original times are kept as they were when asked,
+/// because approving changes the day. Breaks stay as recorded; only check-in and check-out are requested.
+/// </summary>
+public class CorrectionRequest : BaseEntity
+{
+    public int EmployeeId { get; set; }
+    public int AttendanceRecordId { get; set; }
+    public DateOnly WorkDate { get; set; }
+    public DateTime OriginalCheckInUtc { get; set; }
+    public DateTime? OriginalCheckOutUtc { get; set; }
+    public DateTime RequestedCheckInUtc { get; set; }
+    public DateTime RequestedCheckOutUtc { get; set; }
+    public string Reason { get; set; } = string.Empty;
+    public CorrectionRequestStatus Status { get; set; } = CorrectionRequestStatus.Pending;
+    public int? ReviewedByEmployeeId { get; set; }
+    public DateTime? ReviewedAtUtc { get; set; }
+    public string? ReviewComment { get; set; }
+
+    /// <summary>Concurrency token: two reviewers, or a cancel at the same moment as a decision, cannot both succeed.</summary>
+    public byte[] RowVersion { get; set; } = [];
+}

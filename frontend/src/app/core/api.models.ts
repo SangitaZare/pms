@@ -14,7 +14,8 @@ export type CalendarItemKind = 'Holiday' | 'Event' | 'Leave' | 'Birthday' | 'Ann
 export type CalendarEventType = 'Holiday' | 'Event';
 export type NotificationType =
   | 'LeaveApplied' | 'LeaveApproved' | 'LeaveRejected' | 'LeaveCancelledByEmployee'
-  | 'LeaveCancelledByHr' | 'AttendanceCorrected' | 'MissedCheckout' | 'CalendarItemAdded' | 'Announcement';
+  | 'LeaveCancelledByHr' | 'AttendanceCorrected' | 'MissedCheckout' | 'CalendarItemAdded' | 'Announcement'
+  | 'CorrectionRequested' | 'CorrectionApproved' | 'CorrectionRejected';
 
 export interface Paged<T> { items: T[]; total: number; page: number; pageSize: number; }
 
@@ -117,6 +118,16 @@ export interface CalendarEvent {
   createdBy: string; createdAtUtc: string; datesLocked: boolean;
 }
 export interface SaveCalendarEventRequest { title: string; type: CalendarEventType; startDate: string; endDate: string; description: string | null; }
+
+// ---- correction requests ----
+export type CorrectionRequestStatus = 'Pending' | 'Approved' | 'Rejected' | 'Cancelled';
+export interface CorrectionRequest {
+  id: number; employeeId: number; employeeCode: string; employeeName: string; attendanceRecordId: number; workDate: string;
+  originalCheckInUtc: string; originalCheckOutUtc: string | null; requestedCheckInUtc: string; requestedCheckOutUtc: string;
+  reason: string; status: CorrectionRequestStatus; recordStatus: AttendanceStatus;
+  reviewedBy: string | null; reviewedAtUtc: string | null; reviewComment: string | null; createdAtUtc: string;
+}
+export interface CreateCorrectionRequest { attendanceRecordId: number; checkIn: string; checkOut: string; reason: string; }
 
 // ---- announcements ----
 export interface Announcement {
