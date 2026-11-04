@@ -17,7 +17,7 @@ dotnet run --launch-profile https
 In Development the API creates and migrates the `PmsDb` database on start, seeds the roles, departments, leave types and
 settings, and creates demo data. Swagger UI is at `https://localhost:7148/swagger`.
 
-Run the tests: `dotnet test` from `backend/` (491 tests).
+Run the tests: `dotnet test` from `backend/` (506 tests).
 
 ## Run the frontend
 

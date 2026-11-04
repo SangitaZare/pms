@@ -167,12 +167,23 @@ public partial class AttendanceService
 
     public async Task<PagedResult<AttendanceReportRowDto>> GetReportAsync(AttendanceReportQuery query, CancellationToken ct = default)
     {
+        var all = await BuildReportAsync(query, ct);
+        var page = all.Skip((query.Page - 1) * query.PageSize).Take(query.PageSize).ToList();
+        return new PagedResult<AttendanceReportRowDto>(page, all.Count, query.Page, query.PageSize);
+    }
+
+    public async Task<byte[]> ExportReportCsvAsync(AttendanceReportQuery query, CancellationToken ct = default) =>
+        AttendanceCsv.Build(await BuildReportAsync(query, ct));
+
+    /// <summary>Every row for the filters, newest day first. Paging and the CSV export both read from this, so they always agree.</summary>
+    private async Task<List<AttendanceReportRowDto>> BuildReportAsync(AttendanceReportQuery query, CancellationToken ct)
+    {
         await CloseStaleAsync(null, ct);
         var today = Today;
         var from = query.From;
         var to = query.To < today ? query.To : today; // there is nothing to report on the future
         if (to < from)
-            return new PagedResult<AttendanceReportRowDto>([], 0, query.Page, query.PageSize);
+            return [];
 
         var people = from e in db.Employees.AsNoTracking()
                      join ur in db.UserRoles on e.UserId equals ur.UserId
@@ -225,10 +236,8 @@ public partial class AttendanceService
             }
         }
 
-        var filtered = rows.Where(r => query.Status is null || r.Status == query.Status).ToList();
-        var page = filtered.OrderByDescending(r => r.Date).ThenBy(r => r.EmployeeName).ThenBy(r => r.EmployeeId)
-            .Skip((query.Page - 1) * query.PageSize).Take(query.PageSize).ToList();
-        return new PagedResult<AttendanceReportRowDto>(page, filtered.Count, query.Page, query.PageSize);
+        return rows.Where(r => query.Status is null || r.Status == query.Status)
+            .OrderByDescending(r => r.Date).ThenBy(r => r.EmployeeName).ThenBy(r => r.EmployeeId).ToList();
     }
 
     public async Task<AttendanceDetailDto> GetDetailAsync(int recordId, CancellationToken ct = default)

@@ -23,6 +23,10 @@ public interface IAttendanceService
     // HR and Admin
     Task<LiveAttendanceDto> GetLiveAsync(LiveAttendanceQuery query, CancellationToken ct = default);
     Task<PagedResult<AttendanceReportRowDto>> GetReportAsync(AttendanceReportQuery query, CancellationToken ct = default);
+
+    /// <summary>The same rows as the report, all of them rather than one page, as a UTF-8 CSV file.</summary>
+    Task<byte[]> ExportReportCsvAsync(AttendanceReportQuery query, CancellationToken ct = default);
+
     Task<AttendanceDetailDto> GetDetailAsync(int recordId, CancellationToken ct = default);
 
     /// <summary>Replaces check-in, check-out and breaks with a mandatory reason; keeps old and new values and notifies the employee.</summary>

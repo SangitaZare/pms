@@ -66,6 +66,12 @@ public class AttendanceController(IAttendanceService attendance) : ControllerBas
     public async Task<ActionResult<PagedResult<AttendanceReportRowDto>>> Report([FromQuery] AttendanceReportQuery query, CancellationToken ct) =>
         await attendance.GetReportAsync(query, ct);
 
+    /// <summary>The report as a CSV file (opens in Excel): same filters and range limit, every matching row, no paging.</summary>
+    [HttpGet("export")]
+    [Authorize(Roles = Managers)]
+    public async Task<FileContentResult> Export([FromQuery] AttendanceReportQuery query, CancellationToken ct) =>
+        File(await attendance.ExportReportCsvAsync(query, ct), "text/csv; charset=utf-8", $"attendance_{query.From:yyyy-MM-dd}_to_{query.To:yyyy-MM-dd}.csv");
+
     /// <summary>One day with its breaks and correction history.</summary>
     [HttpGet("{id:int}")]
     [Authorize(Roles = Managers)]
