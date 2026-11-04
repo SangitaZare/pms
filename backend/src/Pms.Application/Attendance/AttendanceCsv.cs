@@ -8,7 +8,7 @@ namespace Pms.Application.Attendance;
 public static class AttendanceCsv
 {
     private static readonly string[] Header =
-        ["Employee code", "Employee", "Date", "Check in (IST)", "Check out (IST)", "Break (h:mm)", "Worked (h:mm)", "Status", "Corrected by HR", "Break limit exceeded"];
+        ["Employee code", "Employee", "Date", "Check in (IST)", "Check out (IST)", "Break (h:mm)", "Worked (h:mm)", "Worked (hours)", "Status", "Corrected by HR", "Break limit exceeded"];
 
     public static byte[] Build(IEnumerable<AttendanceReportRowDto> rows)
     {
@@ -19,7 +19,7 @@ public static class AttendanceCsv
             string[] cells =
             [
                 r.EmployeeCode, r.EmployeeName, r.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
-                Time(r.CheckInUtc), Time(r.CheckOutUtc), Duration(r.BreakMinutes), Duration(r.WorkedMinutes),
+                Time(r.CheckInUtc), Time(r.CheckOutUtc), Duration(r.BreakMinutes), Duration(r.WorkedMinutes), Hours(r.WorkedMinutes),
                 StatusText(r.Status), r.IsCorrected ? "Yes" : "No", r.BreakLimitExceeded ? "Yes" : "No"
             ];
             text.Append(string.Join(',', cells.Select(Escape))).Append("\r\n");
@@ -31,6 +31,9 @@ public static class AttendanceCsv
     private static string Time(DateTime? utc) => utc is null ? "" : IstTime.ToIst(utc.Value).ToString("HH:mm", CultureInfo.InvariantCulture);
 
     private static string Duration(int? minutes) => minutes is null ? "" : $"{minutes / 60}:{minutes % 60:00}";
+
+    /// <summary>Worked time as decimal hours (8h 40m is 8.67) so Excel can sum a month without a custom [h]:mm format.</summary>
+    private static string Hours(int? minutes) => minutes is null ? "" : (minutes.Value / 60.0).ToString("0.00", CultureInfo.InvariantCulture);
 
     /// <summary>"FullDay" becomes "Full Day".</summary>
     private static string StatusText(Enum status)
