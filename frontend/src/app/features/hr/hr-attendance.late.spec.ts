@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideNativeDateAdapter } from '@angular/material/core';
 import { MatDialog } from '@angular/material/dialog';
 import { of, throwError } from 'rxjs';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AttendanceReportRow, LateSummary } from '../../core/api.models';
 import { AttendanceService } from '../../core/attendance.service';
 import { EmployeesService } from '../../core/employees.service';
@@ -37,6 +37,8 @@ describe('HrAttendanceComponent late arrivals', () => {
   const tab = (f: { nativeElement: HTMLElement }, label: string) =>
     [...el(f).querySelectorAll<HTMLButtonElement>('.tab')].find(b => b.textContent?.trim() === label)!;
   const wait = () => new Promise(resolve => setTimeout(resolve, 250));   // the report filters are debounced
+
+  afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
   beforeEach(() => {
     // The test DOM has no matchMedia, which the date field uses to pick its phone-style picker.
@@ -80,7 +82,8 @@ describe('HrAttendanceComponent late arrivals', () => {
 
   it('asks only for late days when "Late only" is ticked, and exports the same filter', async () => {
     api.exportReport.mockReturnValue(of(new Blob(['x'])));
-    vi.stubGlobal('URL', { createObjectURL: () => 'blob:x', revokeObjectURL: () => undefined });
+    vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:x');
+    vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => undefined);
     const f = render();
     await wait();
     api.report.mockClear();
