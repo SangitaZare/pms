@@ -41,6 +41,33 @@ public partial class AttendanceService
         var settings = await settingsProvider.GetAsync(ct);
         var facts = (await DayContext.LoadAsync(db, record.WorkDate, record.WorkDate, [record.EmployeeId], ct)).For(record.EmployeeId, record.WorkDate);
 
+        var breaks = (request.Breaks ?? []).Select(b => (b.Type, b.Start.UtcDateTime, b.End.UtcDateTime));
+        var change = ApplyCorrection(record, checkIn, checkOut, breaks, request.Reason.Trim(), settings, facts);
+        if (change is null)
+        {
+            db.ChangeTracker.Clear(); // nothing to save; leave the stored day exactly as it was
+            throw new BusinessRuleException("Nothing was changed.", "no_changes");
+        }
+
+        notifier.Add(record.EmployeeId, NotificationType.AttendanceCorrected, "Attendance corrected",
+            DescribeChange(record.WorkDate, change.Value.CheckInChanged, change.Value.CheckOutChanged, change.Value.BreaksChanged, checkIn, checkOut),
+            "/attendance");
+
+        await SaveAsync(ct);
+        log.LogInformation("Attendance {RecordId} for employee {EmployeeId} corrected by {CallerEmployeeId}", recordId, record.EmployeeId, caller.EmployeeId);
+        return await GetDetailAsync(recordId, ct);
+    }
+
+    private readonly record struct CorrectionChange(bool CheckInChanged, bool CheckOutChanged, bool BreaksChanged);
+
+    /// <summary>
+    /// Replaces the day's times and breaks, works out the minutes and status again, marks the day corrected and adds the audit row.
+    /// Nothing is saved here. Returns null when the day would not change; the caller must then throw the tracked changes away.
+    /// Used by HR correcting a day directly and by approving an employee's request, so both behave the same.
+    /// </summary>
+    private CorrectionChange? ApplyCorrection(AttendanceRecord record, DateTime checkIn, DateTime checkOut,
+        IEnumerable<(BreakType Type, DateTime Start, DateTime End)> breaks, string reason, WorkSettings settings, DayContext.Facts facts)
+    {
         var oldSnapshot = Snapshot(record);
         var oldCheckIn = record.CheckInUtc;
         var oldCheckOut = record.CheckOutUtc;
@@ -49,14 +76,14 @@ public partial class AttendanceService
         // Replace the day's times and breaks, then recompute minutes and status from them.
         db.AttendanceBreaks.RemoveRange(record.Breaks.ToList());
         record.Breaks.Clear();
-        foreach (var b in (request.Breaks ?? []).OrderBy(b => b.Start))
+        foreach (var b in breaks.OrderBy(b => b.Start))
         {
-            var minutes = WorkTimeCalculator.MinutesBetween(b.Start.UtcDateTime, b.End.UtcDateTime);
+            var minutes = WorkTimeCalculator.MinutesBetween(b.Start, b.End);
             record.Breaks.Add(new AttendanceBreak
             {
                 BreakType = b.Type,
-                StartUtc = b.Start.UtcDateTime,
-                EndUtc = b.End.UtcDateTime,
+                StartUtc = b.Start,
+                EndUtc = b.End,
                 Minutes = minutes,
                 ExceededLimit = WorkTimeCalculator.ExceedsBreakLimit(b.Type, minutes, settings)
             });
@@ -70,10 +97,7 @@ public partial class AttendanceService
 
         var newSnapshot = Snapshot(record);
         if (newSnapshot == oldSnapshot)
-        {
-            db.ChangeTracker.Clear(); // nothing to save; leave the stored day exactly as it was
-            throw new BusinessRuleException("Nothing was changed.", "no_changes");
-        }
+            return null;
 
         record.IsCorrected = true;
         record.UpdatedAtUtc = Now;
@@ -83,17 +107,11 @@ public partial class AttendanceService
             CorrectedByEmployeeId = caller.EmployeeId,
             OldValues = oldSnapshot,
             NewValues = newSnapshot,
-            Reason = request.Reason.Trim(),
+            Reason = reason,
             CorrectedAtUtc = Now
         });
 
-        notifier.Add(record.EmployeeId, NotificationType.AttendanceCorrected, "Attendance corrected",
-            DescribeChange(record.WorkDate, oldCheckIn != checkIn, oldCheckOut != checkOut, oldBreaks != BreaksKey(record.Breaks), checkIn, checkOut),
-            "/attendance");
-
-        await SaveAsync(ct);
-        log.LogInformation("Attendance {RecordId} for employee {EmployeeId} corrected by {CallerEmployeeId}", recordId, record.EmployeeId, caller.EmployeeId);
-        return await GetDetailAsync(recordId, ct);
+        return new CorrectionChange(oldCheckIn != checkIn, oldCheckOut != checkOut, oldBreaks != BreaksKey(record.Breaks));
     }
 
     /// <summary>One specific change reads as the spec's example ("Your check-out on 3 Nov was corrected to 6:30 PM"); several read generally.</summary>

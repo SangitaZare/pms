@@ -32,6 +32,7 @@ export const routes: Routes = [
       { path: 'hr/employees/new', canActivate: [roleGuard('HR', 'Admin')], loadComponent: () => import('./features/hr/employee-form.page').then(m => m.EmployeeFormComponent) },
       { path: 'hr/employees/:id', canActivate: [roleGuard('HR', 'Admin')], loadComponent: () => import('./features/hr/employee-form.page').then(m => m.EmployeeFormComponent) },
       { path: 'hr/attendance', canActivate: [roleGuard('HR', 'Admin')], loadComponent: () => import('./features/hr/hr-attendance.page').then(m => m.HrAttendanceComponent) },
+      { path: 'hr/corrections', canActivate: [roleGuard('HR', 'Admin')], loadComponent: () => import('./features/hr/hr-corrections.page').then(m => m.HrCorrectionsComponent) },
       { path: 'hr/leaves', canActivate: [roleGuard('HR', 'Admin')], loadComponent: () => import('./features/hr/hr-leaves.page').then(m => m.HrLeavesComponent) },
       { path: 'admin/settings', canActivate: [roleGuard('Admin')], loadComponent: () => import('./features/admin/settings.page').then(m => m.SettingsComponent) }
     ]

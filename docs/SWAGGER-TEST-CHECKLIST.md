@@ -1,6 +1,6 @@
 # PMS Backend: Swagger Test Checklist
 
-Manual acceptance test for the whole API, done in Swagger UI. **227 checks**. Each has an ID (A1, B3 ...) so a
+Manual acceptance test for the whole API, done in Swagger UI. **237 checks**. Each has an ID (A1, B3 ...) so a
 failure can be reported as "B3 failed: got 500".
 
 How to read a line: `- [ ] **ID** action → expected result`. Tick the box when it behaves as written.
@@ -431,6 +431,24 @@ Work from home.", "isPinned": false, "expiresOn": null }` → **201**. `createdB
 
 ---
 
+## 13. Correction requests
+
+Employees (and HR, for their own days) ask for a day to be corrected; HR or Admin decides. Use Rahul for the employee steps and Priya for HR.
+You need a finished day of Rahul's from the last 30 days: use its `recordId` from `GET /api/attendance/my`.
+
+- [ ] **M1** `POST /api/correction-requests` as Rahul with `{ "attendanceRecordId": <id>, "checkIn": "<day>T09:30:00+05:30", "checkOut": "<day>T18:30:00+05:30", "reason": "Forgot to check out, left at 6:30 PM" }` → **201**, `status` `Pending`, `originalCheckInUtc`/`originalCheckOutUtc` are what the day had, `requestedCheckOutUtc` is what you sent. The day itself is **unchanged**.
+- [ ] **M2** As Priya, `GET /api/notifications` → `CorrectionRequested`: "Rahul Patil asked to correct their attendance on <d MMM>", link `/hr/corrections`. The Admin got **none** (the Admin is told only when HR make a request). Rahul got none.
+- [ ] **M3** Rules, each → the code shown: the same day again → **422** `request_pending`; today's still-open day → **422** `day_in_progress`; a day more than 30 days old → **422** `too_old`; the exact times already recorded → **422** `no_changes`; someone else's record → **403**; unknown record → **404**; check-in on a different date, check-out before check-in or in the future, a reason under 10 or over 400 characters → **400** with `errors.<field>`; times that leave a recorded break outside them → **400** `errors.checkOut`. An 11th waiting request → **422** `too_many_pending`.
+- [ ] **M4** `GET /api/correction-requests/my` as Rahul → his requests only, newest first. `POST /api/correction-requests/{id}/cancel` on a pending one → **200** `Cancelled`; again → **422** `not_pending`; as someone else → **403**. After a cancel he can ask for that day again.
+- [ ] **M5** As Priya, `GET /api/correction-requests?status=Pending` → the queue, **oldest first**, with `employeeName`, the original and requested times, `recordStatus` and the `reason`. `pageSize` 0 or 101, or an unknown `status` → **400**. As Rahul → **403**.
+- [ ] **M6** `POST /api/correction-requests/{id}/approve` as Priya (optional `{ "comment": "Checked the door log" }`) → **200** `Approved`, `reviewedBy` Priya. Now `GET /api/attendance/{recordId}`: the day has the requested times, the **same breaks**, `workedMinutes` and `status` recalculated, `isCorrected` true, and one `corrections` entry whose reason starts `Employee request:`. As Rahul, `GET /api/notifications` → exactly one new notice, `CorrectionApproved` ("Your correction request for <d MMM> was approved: Checked the door log"), and **no** extra "Attendance corrected".
+- [ ] **M7** Approve again → **422** `not_pending`. If HR have moved a break outside the requested times, approving → **422** `breaks_outside_times`; if the day already has exactly those times → **422** `no_changes`. In both cases the request stays `Pending` and the day is unchanged. Unknown id → **404**.
+- [ ] **M8** `POST .../reject` with `{ "comment": "The door log shows you left at 5 PM" }` → **200** `Rejected`, the day is **unchanged**, and Rahul gets `CorrectionRejected` with that comment. A missing, blank or 2-character comment → **400** `errors.comment`.
+- [ ] **M9** **Not your own:** make a request as Priya for one of Priya's finished days, then as Priya approve or reject it → **403** `own_request`; as the Admin approve it → **200**. The Admin is the one who got the notification when Priya asked.
+- [ ] **M10** Roles: Rahul on the list, approve and reject → **403**; the Admin on create, `my` and cancel → **403** (the Admin does not clock in); no token → **401**.
+
+---
+
 ## Sign-off
 
 | Section | Checks | Passed | Failed (IDs) |
@@ -447,6 +465,7 @@ Work from home.", "isPinned": false, "expiresOn": null }` → **201**. `createdB
 | 10 Settings | J1-J10 | | |
 | 11 Cross-cutting | K1-K7 | | |
 | 12 Announcements | L1-L8 | | |
+| 13 Correction requests | M1-M10 | | |
 
 **Release rule:** no check may fail with a **500**. Any failed check is reported with its ID, the request you sent, and the
 response, and is fixed on its own branch before the frontend starts.

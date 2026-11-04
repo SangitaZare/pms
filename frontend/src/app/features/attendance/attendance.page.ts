@@ -1,15 +1,21 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { MatDialog } from '@angular/material/dialog';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { Timesheet } from '../../core/api.models';
+import { AttendanceDay, CorrectionRequest, Timesheet } from '../../core/api.models';
 import { toApiError } from '../../core/api-error';
 import { AttendanceService } from '../../core/attendance.service';
+import { CorrectionRequestsService } from '../../core/correction-requests.service';
 import { NotifyService } from '../../core/notify.service';
 import { PageHeaderService } from '../../layout/page-header.service';
 import { IconComponent } from '../../shared/icon.component';
 import { formatDuration, fromIsoDate, monthLabel, shiftMonth, todayIst } from '../../shared/dates';
 import { PIPES } from '../../shared/pipes';
 import { StatusBadgeComponent } from '../../shared/status-badge.component';
+import { RequestCorrectionDialogComponent } from './request-correction-dialog.component';
 import { TodayCardComponent } from './today-card.component';
+
+/** How far back an employee can ask for a correction; the API enforces the same limit. */
+const MAX_DAYS_BACK = 30;
 
 @Component({
   selector: 'app-attendance',
@@ -45,12 +51,12 @@ import { TodayCardComponent } from './today-card.component';
           } @else {
             <div class="table-scroll">
               <table class="tbl">
-                <thead><tr><th>Date</th><th>Check in</th><th>Check out</th><th>Break</th><th>Worked</th><th>Status</th></tr></thead>
+                <thead><tr><th>Date</th><th>Check in</th><th>Check out</th><th>Break</th><th>Worked</th><th>Status</th><th></th></tr></thead>
                 <tbody>
                   @if (pendingToday()) {
                     <tr>
                       <td>{{ today | weekdayDate }}</td><td>—</td><td>—</td><td>—</td><td>—</td>
-                      <td><span class="badge b-slate">Today</span></td>
+                      <td><span class="badge b-slate">Today</span></td><td></td>
                     </tr>
                   }
                   @for (r of s.rows; track r.date) {
@@ -67,6 +73,10 @@ import { TodayCardComponent } from './today-card.component';
                         <app-status-badge [status]="r.status" [label]="rowLabel(r.status, r.date)" />
                         @if (r.isCorrected) { <span class="corrected" title="Corrected by HR">corrected</span> }
                       </td>
+                      <td class="act">
+                        @if (pendingFor(r)) { <span class="badge b-amber">Correction requested</span> }
+                        @else if (canRequest(r)) { <button type="button" class="link" (click)="request(r)">Request correction</button> }
+                      </td>
                     </tr>
                   }
                 </tbody>
@@ -79,6 +89,28 @@ import { TodayCardComponent } from './today-card.component';
           <div class="spinner-wrap"><mat-spinner diameter="28" /></div>
         }
       </div>
+
+      @if (requests().length) {
+        <div class="card">
+          <div class="head"><p class="title">My correction requests</p></div>
+          <div class="table-scroll">
+            <table class="tbl">
+              <thead><tr><th>Day</th><th>You asked for</th><th>Status</th><th>HR</th><th></th></tr></thead>
+              <tbody>
+                @for (q of requests(); track q.id) {
+                  <tr>
+                    <td>{{ q.workDate | weekdayDate }}</td>
+                    <td>{{ q.requestedCheckInUtc | istTime }} to {{ q.requestedCheckOutUtc | istTime }}</td>
+                    <td><app-status-badge [status]="q.status" /></td>
+                    <td class="faint">@if (q.reviewComment) { "{{ q.reviewComment }}" } @else if (q.reviewedBy) { {{ q.reviewedBy }} } @else { Waiting }</td>
+                    <td class="act">@if (q.status === 'Pending') { <button type="button" class="link" [disabled]="cancelling() === q.id" (click)="cancel(q)">Cancel request</button> }</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      }
     </div>
   `,
   styles: [`
@@ -91,17 +123,22 @@ import { TodayCardComponent } from './today-card.component';
     tr.off td { color: var(--faint); background: #FAFAFA; }
     .flag { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 50%; background: #FEF3C7; color: #B45309; font-size: 11px; font-weight: 700; margin-left: 6px; }
     .corrected { font-size: 11px; color: var(--faint); margin-left: 8px; }
+    .act { text-align: right; white-space: nowrap; }
   `]
 })
 export class AttendanceComponent {
   private readonly api = inject(AttendanceService);
   private readonly notify = inject(NotifyService);
+  private readonly dialog = inject(MatDialog);
+  private readonly corrections = inject(CorrectionRequestsService);
 
   private readonly currentMonth = todayIst().slice(0, 7);
   protected readonly month = signal(this.currentMonth);
   protected readonly sheet = signal<Timesheet | null>(null);
   protected readonly failed = signal(false);
   protected readonly duration = formatDuration;
+  protected readonly requests = signal<CorrectionRequest[]>([]);
+  protected readonly cancelling = signal<number | null>(null);
   protected readonly today = todayIst();
 
   /** The API leaves today out until a record exists; show it as an open row so the current month starts at today. */
@@ -116,6 +153,7 @@ export class AttendanceComponent {
   constructor() {
     inject(PageHeaderService).set('My Attendance');
     this.load();
+    this.loadRequests();
   }
 
   protected load(): void {
@@ -123,6 +161,34 @@ export class AttendanceComponent {
     this.api.timesheet(this.month()).subscribe({
       next: s => this.sheet.set(s),
       error: err => { this.failed.set(true); this.notify.error(toApiError(err).detail); }
+    });
+  }
+
+  private loadRequests(): void {
+    this.corrections.mine().subscribe({ next: r => this.requests.set(r), error: () => this.requests.set([]) });
+  }
+
+  /** The waiting request for this day, if there is one. */
+  protected pendingFor(day: AttendanceDay): CorrectionRequest | undefined {
+    return day.recordId === null ? undefined : this.requests().find(q => q.attendanceRecordId === day.recordId && q.status === 'Pending');
+  }
+
+  /** A day with a record that is not still running, from the last 30 days (older ones go to HR directly). */
+  protected canRequest(day: AttendanceDay): boolean {
+    if (day.recordId === null || day.status === 'InProgress') return false;
+    const days = (fromIsoDate(todayIst()).getTime() - fromIsoDate(day.date).getTime()) / 86_400_000;
+    return days <= MAX_DAYS_BACK;
+  }
+
+  protected request(day: AttendanceDay): void {
+    this.dialog.open(RequestCorrectionDialogComponent, { data: { day } }).afterClosed().subscribe(r => { if (r === 'saved') this.loadRequests(); });
+  }
+
+  protected cancel(q: CorrectionRequest): void {
+    this.cancelling.set(q.id);
+    this.corrections.cancel(q.id).subscribe({
+      next: () => { this.cancelling.set(null); this.notify.success('Request cancelled'); this.loadRequests(); },
+      error: err => { this.cancelling.set(null); this.notify.error(toApiError(err).detail); this.loadRequests(); }
     });
   }
 

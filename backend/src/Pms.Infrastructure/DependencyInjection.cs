@@ -53,6 +53,7 @@ public static class DependencyInjection
         services.AddScoped<AttendanceService>();
         services.AddScoped<IAttendanceService>(sp => sp.GetRequiredService<AttendanceService>());
         services.AddScoped<IMissedCheckoutProcessor>(sp => sp.GetRequiredService<AttendanceService>());
+        services.AddScoped<ICorrectionRequestService>(sp => sp.GetRequiredService<AttendanceService>());
         if (config.GetValue("Jobs:MissedCheckout:Enabled", true))
             services.AddHostedService<MissedCheckoutJob>();
 
