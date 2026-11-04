@@ -55,3 +55,24 @@ To start over, drop the `PmsDb` database and start the API again.
 `Jwt:Key` (at least 32 characters; the API refuses to start without it), `ConnectionStrings:Default`, `Cors:AllowedOrigins`,
 and, for the first Admin, `Seed:AdminEmail` and `Seed:AdminPassword`. Demo data is created only when `Seed:SampleData` is true,
 which is set in `appsettings.Development.json` only.
+
+## Run everything with Docker
+
+Needs Docker with Compose. This starts SQL Server, the API and the web app together, with no demo data.
+
+```bash
+cp .env.example .env     # then edit it: SQL password, JWT key (32+ characters), first Admin email and password
+docker compose up --build
+```
+
+Open http://localhost:8080 and sign in as the Admin you put in `.env` (you must change the password at first login).
+The database is created and migrated on first start and kept in the `pms-data` volume. Keep the SQL password free of `;` and `=`,
+because it is placed in a connection string.
+
+The web container serves the Angular app and forwards `/api` to the API over plain HTTP. For a real deployment put TLS in front of it
+(a load balancer or reverse proxy) and set `WEB_ORIGIN` to the public address.
+
+## Continuous integration
+
+`.github/workflows/ci.yml` runs on every push to `main` and every pull request: backend restore, build and tests (they use an
+in-memory database, so no SQL Server is needed), then frontend `npm ci`, unit tests and a production build.
