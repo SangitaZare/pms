@@ -8,6 +8,19 @@ in, take breaks and check out; HR approve leave and keep the records right; the 
 - **Status:** the core product (Phase 1) is complete, plus several extras listed under [What is built](#what-is-built). Nothing here has run
   in production yet; see [Not built yet](#not-built-yet-and-known-limits).
 
+## Technology
+
+| Layer | Technology |
+|---|---|
+| **Frontend framework** | **Angular 21** (standalone components, signals, lazy-loaded routes), **TypeScript 5.9**, **RxJS** |
+| **UI** | **Angular Material** and the Angular CDK, **FullCalendar 6** for the month calendar, responsive down to phone width |
+| **Backend** | **ASP.NET Core 10** Web API on **.NET 10**, clean architecture |
+| **Data** | **SQL Server** with **Entity Framework Core 10** and migrations |
+| **Sign-in and security** | **ASP.NET Core Identity**, **JWT** access tokens with rotating refresh tokens |
+| **Validation and logging** | **FluentValidation**, **Serilog**, Swagger / OpenAPI (Development) |
+| **Testing** | **xUnit** (backend), **Vitest** with jsdom (frontend), GitHub Actions for CI |
+| **Packaging** | **Docker** and Docker Compose (SQL Server, API, and the web app served by nginx) |
+
 ---
 
 ## Contents
