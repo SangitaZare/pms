@@ -110,6 +110,8 @@ button { font-family: inherit; }
   text-transform: uppercase; letter-spacing: 0.04em; padding: 0 14px 10px;
 }
 .tbl td { padding: 13px 14px; border-top: 1px solid var(--divider); vertical-align: middle; }
+// Tables sit in a scrolling card on phones; keep each cell on one line rather than wrapping dates and times.
+@media (max-width: 600px) { .tbl th, .tbl td { white-space: nowrap; } }
 .table-scroll { overflow-x: auto; }
 
 // Buttons
