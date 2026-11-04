@@ -11,6 +11,7 @@ import { EmployeesService } from '../../core/employees.service';
 import { NotifyService } from '../../core/notify.service';
 import { PageHeaderService } from '../../layout/page-header.service';
 import { AvatarComponent } from '../../shared/avatar.component';
+import { saveBlob } from '../../shared/download';
 import { DateFieldComponent } from '../../shared/date-field.component';
 import { formatDuration, fromIsoDate, toIsoDate, todayIst } from '../../shared/dates';
 import { IconComponent } from '../../shared/icon.component';
@@ -47,6 +48,9 @@ const STATUSES: { value: AttendanceStatus; label: string }[] = [
             <option [ngValue]="null">All statuses</option>
             @for (s of statuses; track s.value) { <option [ngValue]="s.value">{{ s.label }}</option> }
           </select>
+          <button type="button" class="btn btn-outline btn-sm export" [disabled]="exporting() || !!rangeError() || !from.value || !to.value" (click)="export()">
+            <app-icon name="download" [size]="15" /> {{ exporting() ? 'Exporting…' : 'Export CSV' }}
+          </button>
         </div>
         @if (rangeError(); as e) { <div class="form-error">{{ e }}</div> }
 
@@ -127,6 +131,7 @@ const STATUSES: { value: AttendanceStatus; label: string }[] = [
   styles: [`
     .filters { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
     .d { width: 170px; }
+    .export { margin-left: auto; }
     .sel { width: auto; min-width: 170px; }
     .search { position: relative; flex: 1; min-width: 220px; }
     .search app-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--faint); }
@@ -159,6 +164,7 @@ export class HrAttendanceComponent {
   protected readonly status = new FormControl<AttendanceStatus | null>(null);
   protected readonly report = signal<{ items: AttendanceReportRow[]; total: number } | null>(null);
   protected readonly loadingReport = signal(false);
+  protected readonly exporting = signal(false);
   protected readonly rangeError = signal<string | null>(null);
   protected readonly page = signal(1);
   protected readonly pages = () => Math.max(1, Math.ceil((this.report()?.total ?? 0) / PAGE_SIZE));
@@ -198,6 +204,18 @@ export class HrAttendanceComponent {
     this.api.report({ from: toIsoDate(from), to: toIsoDate(to), employeeId: this.employee.value, status: this.status.value, page: this.page(), pageSize: PAGE_SIZE }).subscribe({
       next: r => { this.report.set({ items: r.items, total: r.total }); this.loadingReport.set(false); },
       error: err => { this.loadingReport.set(false); this.notify.error(toApiError(err).detail); }
+    });
+  }
+
+  /** Downloads every row for the current filters (not just the visible page) as a CSV file. */
+  protected export(): void {
+    const from = this.from.value, to = this.to.value;
+    if (!from || !to || this.exporting()) return;
+    this.exporting.set(true);
+    const range = { from: toIsoDate(from), to: toIsoDate(to) };
+    this.api.exportReport({ ...range, employeeId: this.employee.value, status: this.status.value }).subscribe({
+      next: blob => { saveBlob(blob, `attendance_${range.from}_to_${range.to}.csv`); this.exporting.set(false); },
+      error: err => { this.exporting.set(false); this.notify.error(toApiError(err).detail); }
     });
   }
 
