@@ -1,4 +1,7 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { AfterViewInit, Component, DestroyRef, ElementRef, computed, effect, inject, signal, viewChild } from '@angular/core';
+import { Calendar, EventInput } from '@fullcalendar/core';
+import dayGridPlugin from '@fullcalendar/daygrid';
+import interactionPlugin from '@fullcalendar/interaction';
 import { MatDialog } from '@angular/material/dialog';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { CalendarItem } from '../../core/api.models';
@@ -8,11 +11,9 @@ import { CalendarService } from '../../core/calendar.service';
 import { NotifyService } from '../../core/notify.service';
 import { HeaderActionsDirective, PageHeaderService } from '../../layout/page-header.service';
 import { IconComponent } from '../../shared/icon.component';
-import { fromIsoDate, monthLabel, shiftMonth, todayIst, toIsoDate } from '../../shared/dates';
+import { fromIsoDate, monthLabel, todayIst, toIsoDate } from '../../shared/dates';
 import { PIPES } from '../../shared/pipes';
 import { CalendarEventDialogComponent } from './calendar-event-dialog.component';
-
-interface Cell { date: string; day: number; inMonth: boolean; weekend: boolean; today: boolean; items: CalendarItem[]; }
 
 // Colour by kind, as in the design: holiday red, event blue, leave green; birthdays purple and anniversaries orange.
 const TAG: Record<string, [string, string]> = {
@@ -50,20 +51,7 @@ const MAX_TAGS = 3;
             </div>
           </div>
 
-          <div class="scroll">
-            <div class="grid">
-              @for (d of weekdays; track d) { <div class="dow" [class.wk]="d === 'SAT' || d === 'SUN'">{{ d }}</div> }
-              @for (c of cells(); track c.date) {
-                <div class="cell" [class.weekend]="c.weekend" [class.other]="!c.inMonth" [class.today]="c.today" [class.clickable]="canEdit" (click)="cellClick(c)">
-                  <span class="num">{{ c.day }}</span>
-                  @for (item of c.items.slice(0, maxTags); track $index) {
-                    <button type="button" class="tag" [style.background]="colors(item)[0]" [style.color]="colors(item)[1]" [attr.title]="tagText(item)" (click)="open(item, $event)">{{ tagText(item) }}</button>
-                  }
-                  @if (c.items.length > maxTags) { <span class="more">+{{ c.items.length - maxTags }} more</span> }
-                </div>
-              }
-            </div>
-          </div>
+          <div class="scroll"><div #host class="fc-host"></div></div>
           @if (loading()) { <div class="loading"><mat-spinner diameter="22" /></div> }
         </div>
 
@@ -109,20 +97,21 @@ const MAX_TAGS = 3;
     .legend span { display: flex; align-items: center; gap: 5px; }
     .legend i { width: 8px; height: 8px; border-radius: 2px; border: 1px solid; display: inline-block; }
     .scroll { overflow-x: auto; }
-    .grid { display: grid; grid-template-columns: repeat(7, minmax(92px, 1fr)); border-left: 1px solid var(--divider); min-width: 650px; }
-    .dow { padding: 8px; font-size: 11px; font-weight: 600; color: var(--faint); text-align: center; }
-    .dow.wk { background: #FAFAFA; }
-    .cell { border-top: 1px solid var(--divider); border-right: 1px solid var(--divider); min-height: 96px; padding: 8px 6px; font-size: 12.5px; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-    .cell.weekend { background: #FAFAFA; }
-    .cell.other { opacity: .45; }
-    .cell.today { outline: 2px solid var(--primary); outline-offset: -2px; }
-    .cell.clickable { cursor: pointer; }
-    .cell.clickable:hover { background: var(--primary-tint); }
-    .num { font-weight: 600; padding-left: 2px; }
-    .tag { display: block; width: 100%; text-align: left; border: 0; font-family: inherit; font-size: 10.5px; font-weight: 600; padding: 2px 6px; border-radius: 5px; line-height: 1.3;
-           white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
-    .tag:hover { filter: brightness(.96); }
-    .more { font-size: 10.5px; color: var(--faint); padding-left: 4px; }
+    .fc-host { min-width: 650px; }
+    :host ::ng-deep .fc { --fc-border-color: var(--divider); --fc-today-bg-color: transparent; --fc-neutral-bg-color: #FAFAFA; font-size: 12.5px; }
+    :host ::ng-deep .fc-theme-standard td, :host ::ng-deep .fc-theme-standard th { border-color: var(--divider); }
+    :host ::ng-deep .fc .fc-col-header-cell-cushion { padding: 8px; font-size: 11px; font-weight: 600; color: var(--faint); text-decoration: none; }
+    :host ::ng-deep .fc .fc-daygrid-day.weekend, :host ::ng-deep .fc .fc-col-header-cell.weekend { background: #FAFAFA; }
+    :host ::ng-deep .fc .fc-daygrid-day.fc-day-other .fc-daygrid-day-frame { opacity: .45; }
+    :host ::ng-deep .fc .fc-daygrid-day.fc-day-today { outline: 2px solid var(--primary); outline-offset: -2px; }
+    :host ::ng-deep .fc .fc-daygrid-day.clickable { cursor: pointer; }
+    :host ::ng-deep .fc .fc-daygrid-day.clickable:hover { background: var(--primary-tint); }
+    :host ::ng-deep .fc .fc-daygrid-day-frame { min-height: 96px; }
+    :host ::ng-deep .fc .fc-daygrid-day-number { font-weight: 600; padding: 8px 8px 2px; color: inherit; text-decoration: none; }
+    :host ::ng-deep .fc .fc-daygrid-event { border: 0; border-radius: 5px; font-size: 10.5px; font-weight: 600; line-height: 1.3; margin: 1px 4px; padding: 2px 6px; cursor: pointer; }
+    :host ::ng-deep .fc .fc-event-main { color: inherit; overflow: hidden; }
+    :host ::ng-deep .fc .fc-event-title { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+    :host ::ng-deep .fc .fc-daygrid-more-link { font-size: 10.5px; color: var(--faint); padding-left: 6px; }
     .loading { display: flex; justify-content: center; padding: 8px; border-top: 1px solid var(--divider); }
     .up { display: flex; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--divider); }
     .up:last-child { border-bottom: 0; }
@@ -130,13 +119,12 @@ const MAX_TAGS = 3;
     .person { display: flex; justify-content: space-between; padding: 7px 0; font-size: 13px; gap: 8px; }
   `]
 })
-export class CalendarComponent {
+export class CalendarComponent implements AfterViewInit {
   private readonly api = inject(CalendarService);
   private readonly auth = inject(AuthService);
   private readonly dialog = inject(MatDialog);
   private readonly notify = inject(NotifyService);
 
-  protected readonly weekdays = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
   protected readonly maxTags = MAX_TAGS;
   protected readonly currentMonth = todayIst().slice(0, 7);
   protected readonly canEdit = this.auth.role() === 'HR' || this.auth.role() === 'Admin';
@@ -147,43 +135,59 @@ export class CalendarComponent {
   protected readonly loading = signal(false);
   protected readonly label = computed(() => monthLabel(this.month()));
 
-  /** The visible weeks: from the Monday on or before the 1st to the Sunday on or after the last day. */
-  protected readonly cells = computed<Cell[]>(() => {
-    const [y, m] = this.month().split('-').map(Number);
-    const first = new Date(y, m - 1, 1);
-    const last = new Date(y, m, 0);
-    const start = new Date(first);
-    start.setDate(first.getDate() - ((first.getDay() + 6) % 7));
-    const end = new Date(last);
-    end.setDate(last.getDate() + ((7 - last.getDay()) % 7));
-
-    const today = todayIst();
-    const byDay = new Map<string, CalendarItem[]>();
-    for (const item of this.items()) {
-      for (let d = fromIsoDate(item.start); toIsoDate(d) <= item.end; d.setDate(d.getDate() + 1)) {
-        const key = toIsoDate(d);
-        byDay.set(key, [...(byDay.get(key) ?? []), item]);
-      }
-    }
-
-    const cells: Cell[] = [];
-    for (const d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
-      const date = toIsoDate(d);
-      cells.push({
-        date, day: d.getDate(), inMonth: d.getMonth() === m - 1, weekend: d.getDay() === 0 || d.getDay() === 6, today: date === today,
-        items: (byDay.get(date) ?? []).sort((a, b) => order(a) - order(b))
-      });
-    }
-    return cells;
-  });
-
   protected readonly birthdays = computed(() => this.items().filter(i => i.kind === 'Birthday' && i.start.startsWith(this.month())));
   protected readonly anniversaries = computed(() => this.items().filter(i => i.kind === 'Anniversary' && i.start.startsWith(this.month())));
 
+  private readonly host = viewChild.required<ElementRef<HTMLElement>>('host');
+  private calendar?: Calendar;
+  private readonly destroyRef = inject(DestroyRef);
+
   constructor() {
     inject(PageHeaderService).set('Company Calendar');
-    this.loadMonth();
     this.loadUpcoming();
+
+    // Push the loaded items into FullCalendar; an item spanning days is one event (its end is inclusive here, exclusive there).
+    effect(() => {
+      const events: EventInput[] = this.items().map((item, i) => {
+        const [bg, fg] = this.colors(item);
+        return {
+          id: `${item.kind}-${item.id ?? item.employeeId}-${i}`, title: this.tagText(item), start: item.start, end: toIsoDate(addDay(item.end)),
+          allDay: true, backgroundColor: bg, textColor: fg, extendedProps: { item }
+        };
+      });
+      this.calendar?.removeAllEvents();
+      this.calendar?.addEventSource(events);
+    });
+  }
+
+  ngAfterViewInit(): void {
+    this.calendar = new Calendar(this.host().nativeElement, {
+      plugins: [dayGridPlugin, interactionPlugin],
+      initialView: 'dayGridMonth',
+      initialDate: this.currentMonth + '-01',
+      now: todayIst(),
+      firstDay: 1,
+      headerToolbar: false,
+      height: 'auto',
+      fixedWeekCount: false,
+      showNonCurrentDates: true,
+      dayMaxEvents: MAX_TAGS,
+      dayHeaderFormat: { weekday: 'short' },
+      dayHeaderContent: arg => arg.text.toUpperCase(),
+      dayHeaderClassNames: arg => (arg.dow === 0 || arg.dow === 6 ? ['weekend'] : []),
+      dayCellClassNames: arg => [...(arg.dow === 0 || arg.dow === 6 ? ['weekend'] : []), ...(this.canEdit ? ['clickable'] : [])],
+      moreLinkContent: arg => `+${arg.num} more`,
+      eventOrder: (a, b) => order(itemOf(a)) - order(itemOf(b)),
+      eventDidMount: arg => arg.el.setAttribute('title', arg.event.title),
+      dateClick: arg => { if (this.canEdit) this.add(arg.dateStr); },
+      eventClick: arg => this.open(arg.event.extendedProps['item'] as CalendarItem, arg.jsEvent),
+      datesSet: arg => {
+        this.month.set(toIsoDate(arg.view.currentStart).slice(0, 7));
+        this.loadRange(toIsoDate(arg.start), toIsoDate(new Date(arg.end.getTime() - 1)));
+      }
+    });
+    this.calendar.render();
+    this.destroyRef.onDestroy(() => this.calendar?.destroy());
   }
 
   protected colors(item: CalendarItem): [string, string] { return TAG[item.kind] ?? TAG['Event']; }
@@ -197,13 +201,17 @@ export class CalendarComponent {
     }
   }
 
-  protected move(by: number): void { this.month.set(shiftMonth(this.month(), by)); this.loadMonth(); }
-  protected goToToday(): void { this.month.set(this.currentMonth); this.loadMonth(); }
+  protected move(by: number): void { if (by < 0) this.calendar?.prev(); else this.calendar?.next(); }
+  protected goToToday(): void { this.calendar?.today(); }
 
-  private loadMonth(): void {
-    const cells = this.cells();
+  private reload(): void {
+    const view = this.calendar?.view;
+    if (view) this.loadRange(toIsoDate(view.activeStart), toIsoDate(new Date(view.activeEnd.getTime() - 1)));
+  }
+
+  private loadRange(from: string, to: string): void {
     this.loading.set(true);
-    this.api.items(cells[0].date, cells[cells.length - 1].date).subscribe({
+    this.api.items(from, to).subscribe({
       next: items => { this.items.set(items); this.loading.set(false); },
       error: err => { this.loading.set(false); this.notify.error(toApiError(err).detail); }
     });
@@ -217,10 +225,6 @@ export class CalendarComponent {
     this.dialog.open(CalendarEventDialogComponent, { data: { mode: 'create', date } }).afterClosed().subscribe(r => this.refreshAfter(r));
   }
 
-  protected cellClick(cell: Cell): void {
-    if (this.canEdit) this.add(cell.date);
-  }
-
   protected open(item: CalendarItem, event: Event): void {
     event.stopPropagation();
     const editable = this.canEdit && (item.kind === 'Holiday' || item.kind === 'Event');
@@ -228,11 +232,21 @@ export class CalendarComponent {
   }
 
   private refreshAfter(result: unknown): void {
-    if (result === 'saved' || result === 'deleted') { this.loadMonth(); this.loadUpcoming(); }
+    if (result === 'saved' || result === 'deleted') { this.reload(); this.loadUpcoming(); }
   }
 }
 
 /** Holidays first, then events, then leave, then people. */
 function order(item: CalendarItem): number {
   return ['Holiday', 'Event', 'Leave', 'Birthday', 'Anniversary'].indexOf(item.kind);
+}
+
+function addDay(iso: string): Date {
+  const d = fromIsoDate(iso);
+  d.setDate(d.getDate() + 1);
+  return d;
+}
+
+function itemOf(event: unknown): CalendarItem {
+  return (event as { extendedProps: { item: CalendarItem } }).extendedProps.item;
 }
