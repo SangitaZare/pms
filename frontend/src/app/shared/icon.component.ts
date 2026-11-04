@@ -2,7 +2,7 @@ import { Component, input } from '@angular/core';
 
 export type IconName =
   | 'grid' | 'clock' | 'leaves' | 'calendar' | 'bell' | 'user' | 'logout' | 'building' | 'approvals' | 'settings'
-  | 'back' | 'menu' | 'chevron-left' | 'chevron-right' | 'plus' | 'close' | 'eye' | 'eye-off' | 'check' | 'search' | 'lock' | 'download';
+  | 'back' | 'menu' | 'chevron-left' | 'chevron-right' | 'plus' | 'close' | 'eye' | 'eye-off' | 'check' | 'search' | 'lock' | 'download' | 'help';
 
 /** The design's line icons (24-unit grid, 2px stroke), drawn inline so they take the surrounding text colour. */
 @Component({
@@ -32,6 +32,7 @@ export type IconName =
         @case ('check') { <path d="m5 12 5 5L20 7"/> }
         @case ('search') { <circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/> }
         @case ('download') { <path d="M12 4v11"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/> }
+        @case ('help') { <circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7"/><path d="M12 17h.01"/> }
         @case ('lock') { <rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/> }
       }
     </svg>`,

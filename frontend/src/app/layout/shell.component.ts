@@ -9,6 +9,7 @@ import { NotificationsService } from '../core/notifications.service';
 import { AvatarComponent } from '../shared/avatar.component';
 import { IconComponent, IconName } from '../shared/icon.component';
 import { NotificationBellComponent } from './notification-bell.component';
+import { TourService } from '../features/help/tour.service';
 import { PageHeaderService } from './page-header.service';
 
 interface NavItem { label: string; path: string; icon: IconName; }
@@ -128,7 +129,8 @@ export class ShellComponent {
     const role = this.auth.role();
     const common: NavItem[] = [
       { label: 'Notifications', path: '/notifications', icon: 'bell' },
-      { label: 'Profile', path: '/profile', icon: 'user' }
+      { label: 'Profile', path: '/profile', icon: 'user' },
+      { label: 'Help', path: '/help', icon: 'help' }
     ];
 
     if (role === 'Employee') {
@@ -170,6 +172,10 @@ export class ShellComponent {
   });
 
   constructor() {
+    // First sign-in on this browser: a short welcome tour, once the page behind it has drawn.
+    const tour = inject(TourService);
+    setTimeout(() => tour.showOnFirstLogin(), 600);
+
     // The bell count refreshes every 60 seconds while the app is open.
     timer(0, 60_000).pipe(takeUntilDestroyed()).subscribe(() => this.notifications.refreshCount());
 
