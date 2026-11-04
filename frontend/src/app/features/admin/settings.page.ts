@@ -17,6 +17,16 @@ const minutes = (label: string, min: number, max: number) => (c: AbstractControl
   return value < min || value > max ? { message: `${label[0].toUpperCase() + label.slice(1)} must be between ${formatDuration(min)} and ${formatDuration(max)}.` } : null;
 };
 
+/** A cut-off at midnight means late marks are off (nobody can check in after it). */
+const LATE_MARKS_OFF = 1440;
+const EARLIEST_LATE_TIME = 360;
+
+const timeToMinutes = (time: string): number => { const [h, m] = time.split(':').map(Number); return h * 60 + m; };
+const minutesToTime = (minutes: number): string => `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
+
+const lateTime = (c: AbstractControl): ValidationErrors | null =>
+  !c.value || timeToMinutes(c.value) < EARLIEST_LATE_TIME ? { message: 'Choose a time between 6:00 AM and 11:59 PM.' } : null;
+
 interface TypeRow { type: LeaveType; quota: string; allowHalfDay: boolean; maxBackDays: number; isActive: boolean; }
 
 @Component({
@@ -58,6 +68,18 @@ interface TypeRow { type: LeaveType; quota: string; allowHalfDay: boolean; maxBa
             </div>
           </div>
 
+          <div class="card" style="padding: 24px">
+            <p class="title" style="margin-bottom: 4px">Late arrivals</p>
+            <p class="muted" style="font-size: 12.5px; margin-bottom: 18px">A check-in after this time (IST, to the minute) is a late mark, shown on the timesheet and in HR's reports. It does not change the day's status. Applies to check-ins from now on; days already marked keep their mark.</p>
+            <label class="check"><input type="checkbox" formControlName="lateMarksOn" /> Mark late arrivals</label>
+            <div class="field-row" style="margin: 12px 0 0">
+              <div class="field"><label class="lbl" for="late">Late after</label>
+                <input id="late" class="input" type="time" formControlName="lateAfter" [class.invalid]="bad('lateAfter')" />
+                <app-field-error [control]="form.controls.lateAfter" label="Late-arrival time" /></div>
+            </div>
+            <p class="faint" style="font-size: 12px; margin-top: 12px">Not marked late: weekend or holiday work, a full day of approved leave, and a day with first-half leave.</p>
+          </div>
+
           <div class="card" style="overflow: hidden">
             <div style="padding: 20px 24px; border-bottom: 1px solid var(--divider)">
               <p class="title" style="margin-bottom: 4px">Leave types &amp; yearly quota</p>
@@ -97,7 +119,7 @@ interface TypeRow { type: LeaveType; quota: string; allowHalfDay: boolean; maxBa
       }
     </div>
   `,
-  styles: [`.num { width: 84px; padding: 7px 10px; }`]
+  styles: [`.num { width: 84px; padding: 7px 10px; } .check { display: flex; align-items: center; gap: 8px; font-size: 13.5px; cursor: pointer; }`]
 })
 export class SettingsComponent {
   private readonly settings = inject(SettingsService);
@@ -116,11 +138,15 @@ export class SettingsComponent {
     shortDayMinutes: ['', [Validators.required, minutes('a duration', 1, 959)]],
     halfDayMinutes: ['', [Validators.required, minutes('a duration', 1, 958)]],
     lunchLimitMinutes: ['', [Validators.required, minutes('a duration', 5, 240)]],
-    teaLimitMinutes: ['', [Validators.required, minutes('a duration', 5, 120)]]
+    teaLimitMinutes: ['', [Validators.required, minutes('a duration', 5, 120)]],
+    lateMarksOn: [true],
+    lateAfter: ['09:45', [Validators.required, lateTime]]
   });
 
   constructor() {
     inject(PageHeaderService).set('Settings');
+    // The time only matters while late marks are on.
+    this.form.controls.lateMarksOn.valueChanges.subscribe(on => (on ? this.form.controls.lateAfter.enable() : this.form.controls.lateAfter.disable()));
     forkJoin({ s: this.settings.get(), types: this.leaves.types() }).subscribe({
       next: ({ s, types }) => {
         this.form.patchValue(toText(s));
@@ -148,7 +174,8 @@ export class SettingsComponent {
     const v = this.form.getRawValue();
     const body: WorkSettings = {
       requiredWorkMinutes: parseDuration(v.requiredWorkMinutes)!, shortDayMinutes: parseDuration(v.shortDayMinutes)!, halfDayMinutes: parseDuration(v.halfDayMinutes)!,
-      lunchLimitMinutes: parseDuration(v.lunchLimitMinutes)!, teaLimitMinutes: parseDuration(v.teaLimitMinutes)!
+      lunchLimitMinutes: parseDuration(v.lunchLimitMinutes)!, teaLimitMinutes: parseDuration(v.teaLimitMinutes)!,
+      lateAfterMinutes: v.lateMarksOn ? timeToMinutes(v.lateAfter) : LATE_MARKS_OFF
     };
 
     this.saving.set(true);
@@ -181,6 +208,8 @@ export class SettingsComponent {
 function toText(s: WorkSettings) {
   return {
     requiredWorkMinutes: formatDuration(s.requiredWorkMinutes), shortDayMinutes: formatDuration(s.shortDayMinutes), halfDayMinutes: formatDuration(s.halfDayMinutes),
-    lunchLimitMinutes: `${s.lunchLimitMinutes} min`, teaLimitMinutes: `${s.teaLimitMinutes} min`
+    lunchLimitMinutes: `${s.lunchLimitMinutes} min`, teaLimitMinutes: `${s.teaLimitMinutes} min`,
+    lateMarksOn: s.lateAfterMinutes < LATE_MARKS_OFF,
+    lateAfter: s.lateAfterMinutes < LATE_MARKS_OFF ? minutesToTime(s.lateAfterMinutes) : '09:45'
   };
 }

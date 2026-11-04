@@ -22,7 +22,7 @@ describe('help content', () => {
   });
 
   it('quotes the real hours and break limits of the company', () => {
-    const custom = { requiredWorkMinutes: 540, shortDayMinutes: 420, halfDayMinutes: 270, lunchLimitMinutes: 60, teaLimitMinutes: 20 };
+    const custom = { requiredWorkMinutes: 540, shortDayMinutes: 420, halfDayMinutes: 270, lunchLimitMinutes: 60, teaLimitMinutes: 20, lateAfterMinutes: 585 };
     const employee = text('Employee', custom);
 
     expect(employee).toContain('Full Day: 9h 00m or more');
@@ -32,9 +32,26 @@ describe('help content', () => {
     expect(text('Admin', custom)).toContain('required hours (now 9h 00m)');
   });
 
+  it('explains late marks with the real cut-off time, to employees and HR', () => {
+    const custom = { requiredWorkMinutes: 480, shortDayMinutes: 360, halfDayMinutes: 240, lunchLimitMinutes: 45, teaLimitMinutes: 15, lateAfterMinutes: 630 };
+
+    expect(text('Employee', custom)).toContain('check in after 10:30 AM (IST, to the minute)');
+    expect(text('HR', custom)).toContain('after 10:30 AM IST');
+    expect(text('Admin', custom)).toContain('now 10:30 AM, IST');
+  });
+
+  it('says late marks are off when they are switched off', () => {
+    const off = { ...DEFAULT_RULES, lateAfterMinutes: 1440 };
+
+    expect(text('Employee', off)).toContain('Late marks are switched off at the moment');
+    expect(text('HR', off)).toContain('Late marks are switched off in Settings');
+    expect(text('Admin', off)).toContain('now switched off');
+  });
+
   it('uses the app defaults before the live numbers load', () => {
     expect(text('Employee')).toContain('Full Day: 8h 00m or more');
     expect(text('Employee')).toContain('Lunch is limited to 45m and Tea to 15m');
+    expect(text('Employee')).toContain('check in after 9:45 AM');
   });
 
   it('has a non-empty question and answer everywhere, with unique ids and questions', () => {

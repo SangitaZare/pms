@@ -100,6 +100,7 @@ public partial class AttendanceService
             return null;
 
         record.IsCorrected = true;
+        record.IsLate = LateMarkCalculator.IsLate(checkIn, settings.LateAfterMinutes, facts.NonWorkingDay, facts.FullDayLeave, facts.FirstHalfLeave);
         record.UpdatedAtUtc = Now;
         db.AttendanceCorrections.Add(new AttendanceCorrection
         {

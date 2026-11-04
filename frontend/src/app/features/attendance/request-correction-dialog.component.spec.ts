@@ -10,7 +10,7 @@ import { RequestCorrectionDialogComponent } from './request-correction-dialog.co
 
 const missedCheckout: AttendanceDay = {
   date: '2026-11-02', recordId: 5, checkInUtc: '2026-11-02T04:00:00Z', checkOutUtc: null, breakMinutes: 0, workedMinutes: null,
-  status: 'MissedCheckout', isCorrected: false, breakLimitExceeded: false
+  status: 'MissedCheckout', isCorrected: false, breakLimitExceeded: false, isLate: false
 };
 
 describe('RequestCorrectionDialogComponent', () => {

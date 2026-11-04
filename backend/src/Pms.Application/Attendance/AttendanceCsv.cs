@@ -8,7 +8,7 @@ namespace Pms.Application.Attendance;
 public static class AttendanceCsv
 {
     private static readonly string[] Header =
-        ["Employee code", "Employee", "Date", "Check in (IST)", "Check out (IST)", "Break (h:mm)", "Worked (h:mm)", "Worked (hours)", "Status", "Corrected by HR", "Break limit exceeded"];
+        ["Employee code", "Employee", "Date", "Check in (IST)", "Check out (IST)", "Break (h:mm)", "Worked (h:mm)", "Worked (hours)", "Status", "Late", "Corrected by HR", "Break limit exceeded"];
 
     public static byte[] Build(IEnumerable<AttendanceReportRowDto> rows)
     {
@@ -20,7 +20,7 @@ public static class AttendanceCsv
             [
                 r.EmployeeCode, r.EmployeeName, r.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
                 Time(r.CheckInUtc), Time(r.CheckOutUtc), Duration(r.BreakMinutes), Duration(r.WorkedMinutes), Hours(r.WorkedMinutes),
-                StatusText(r.Status), r.IsCorrected ? "Yes" : "No", r.BreakLimitExceeded ? "Yes" : "No"
+                StatusText(r.Status), r.IsLate ? "Yes" : "No", r.IsCorrected ? "Yes" : "No", r.BreakLimitExceeded ? "Yes" : "No"
             ];
             text.Append(string.Join(',', cells.Select(Escape))).Append("\r\n");
         }

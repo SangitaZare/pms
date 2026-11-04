@@ -15,6 +15,9 @@ public class AttendanceRecord : BaseEntity
     public int BreakMinutes { get; set; }
     public AttendanceStatus Status { get; set; } = AttendanceStatus.InProgress;
     public bool IsCorrected { get; set; }
+
+    /// <summary>Checked in after the late-arrival time. Decided at check-in (and again if HR correct the check-in), so changing the setting later does not rewrite history.</summary>
+    public bool IsLate { get; set; }
     public List<AttendanceBreak> Breaks { get; set; } = [];
 
     /// <summary>Concurrency token: two requests changing the same day (double click, two tabs) cannot both succeed.</summary>

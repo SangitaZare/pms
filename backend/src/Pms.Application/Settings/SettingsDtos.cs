@@ -4,14 +4,16 @@ namespace Pms.Application.Settings;
 
 /// <summary>
 /// The Admin-editable work rules, all in minutes. Changes apply to days checked out from now on;
-/// days already closed keep the status they were given.
+/// days already closed keep the status they were given. LateAfterMinutes is the time of day (IST, minutes after midnight, default
+/// 585 = 9:45 AM) after which a check-in is a late mark; 1440 (midnight) turns late marks off. It applies to check-ins from now on.
 /// </summary>
 public record WorkSettingsDto(
     int RequiredWorkMinutes,
     int ShortDayMinutes,
     int HalfDayMinutes,
     int LunchLimitMinutes,
-    int TeaLimitMinutes);
+    int TeaLimitMinutes,
+    int LateAfterMinutes = 585);
 
 public interface ISettingsService
 {
@@ -37,5 +39,8 @@ public class WorkSettingsDtoValidator : AbstractValidator<WorkSettingsDto>
 
         RuleFor(x => x.LunchLimitMinutes).InclusiveBetween(5, 240).WithMessage("Lunch limit must be between 5 and 240 minutes.");
         RuleFor(x => x.TeaLimitMinutes).InclusiveBetween(5, 120).WithMessage("Tea limit must be between 5 and 120 minutes.");
+
+        RuleFor(x => x.LateAfterMinutes).InclusiveBetween(360, 1440)
+            .WithMessage("The late-arrival time must be between 6:00 AM and midnight (midnight turns late marks off).");
     }
 }

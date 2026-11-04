@@ -11,15 +11,15 @@ import { RequestCorrectionDialogComponent } from './request-correction-dialog.co
 
 const NOW = '2026-11-03T08:00:00.000Z';   // Tue 3 Nov 2026, 1:30 PM IST
 
-const summary = { fullDays: 0, shortDays: 0, halfDays: 0, absentDays: 0, leaveDays: 0, extraDays: 0, missedCheckouts: 0, totalWorkedMinutes: 0 };
+const summary = { fullDays: 0, shortDays: 0, halfDays: 0, absentDays: 0, leaveDays: 0, extraDays: 0, missedCheckouts: 0, totalWorkedMinutes: 0, lateDays: 0 };
 const today: TodayAttendance = {
   date: '2026-11-03', serverNowUtc: NOW, state: 'NotCheckedIn', status: null, isNonWorkingDay: false, onLeaveToday: false, hasHalfDayLeave: false,
   recordId: null, checkInUtc: null, checkOutUtc: null, workedSeconds: 0, workedMinutes: 0, breakMinutes: 0, requiredMinutes: 480, remainingMinutes: 480,
-  expectedLeaveTimeUtc: null, projectedStatus: null, breaks: []
+  expectedLeaveTimeUtc: null, projectedStatus: null, breaks: [], isLate: false
 };
 
 const day = (date: string, recordId: number | null, status: AttendanceDay['status'] = 'MissedCheckout'): AttendanceDay => ({
-  date, recordId, checkInUtc: `${date}T04:00:00Z`, checkOutUtc: null, breakMinutes: null, workedMinutes: null, status, isCorrected: false, breakLimitExceeded: false
+  date, recordId, checkInUtc: `${date}T04:00:00Z`, checkOutUtc: null, breakMinutes: null, workedMinutes: null, status, isCorrected: false, breakLimitExceeded: false, isLate: false
 });
 
 const request = (over: Partial<CorrectionRequest> = {}): CorrectionRequest => ({

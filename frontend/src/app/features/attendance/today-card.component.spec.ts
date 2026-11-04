@@ -15,7 +15,7 @@ function day(over: Partial<TodayAttendance> = {}): TodayAttendance {
   return {
     date: '2026-11-03', serverNowUtc: SERVER_NOW, state: 'NotCheckedIn', status: null, isNonWorkingDay: false, onLeaveToday: false,
     hasHalfDayLeave: false, recordId: null, checkInUtc: null, checkOutUtc: null, workedSeconds: 0, workedMinutes: 0, breakMinutes: 0,
-    requiredMinutes: 480, remainingMinutes: 480, expectedLeaveTimeUtc: null, projectedStatus: null, breaks: [], ...over
+    requiredMinutes: 480, remainingMinutes: 480, expectedLeaveTimeUtc: null, projectedStatus: null, breaks: [], isLate: false, ...over
   };
 }
 
@@ -184,6 +184,14 @@ describe('TodayCardComponent', () => {
   it('explains a weekend and approved leave instead of just saying "not checked in"', () => {
     expect(text(create(day({ isNonWorkingDay: true })))).toContain('weekend or holiday');
     TestBed.resetTestingModule();
+  });
+
+  it('tags a late check-in on the card, and shows no tag when on time', () => {
+    const late = create({ ...working(), isLate: true });
+    expect(late.nativeElement.querySelector('.late')?.textContent).toContain('Late');
+    TestBed.resetTestingModule();
+
+    expect(create(working()).nativeElement.querySelector('.late')).toBeNull();
   });
 
   it('keeps the store in step with every server answer', () => {

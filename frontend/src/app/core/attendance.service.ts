@@ -2,7 +2,7 @@ import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http'
 import { Injectable, inject } from '@angular/core';
 import { Observable, catchError, from, switchMap, throwError } from 'rxjs';
 import {
-  AttendanceDetail, AttendanceReportRow, AttendanceStatus, BreakType, CorrectAttendanceRequest, LiveAttendance, Paged,
+  AttendanceDetail, AttendanceReportRow, AttendanceStatus, BreakType, CorrectAttendanceRequest, LateSummary, LiveAttendance, Paged,
   TodayAttendance, Timesheet
 } from './api.models';
 
@@ -26,19 +26,21 @@ export class AttendanceService {
     return this.http.get<LiveAttendance>('/api/attendance/live', { params });
   }
 
-  report(query: { from: string; to: string; employeeId?: number | null; status?: AttendanceStatus | null; page?: number; pageSize?: number }): Observable<Paged<AttendanceReportRow>> {
+  report(query: { from: string; to: string; employeeId?: number | null; status?: AttendanceStatus | null; lateOnly?: boolean; page?: number; pageSize?: number }): Observable<Paged<AttendanceReportRow>> {
     let params = new HttpParams().set('from', query.from).set('to', query.to)
       .set('page', query.page ?? 1).set('pageSize', query.pageSize ?? 50);
     if (query.employeeId) params = params.set('employeeId', query.employeeId);
     if (query.status) params = params.set('status', query.status);
+    if (query.lateOnly) params = params.set('lateOnly', true);
     return this.http.get<Paged<AttendanceReportRow>>('/api/attendance/report', { params });
   }
 
   /** The report as a CSV file: the same filters as report(), every matching row. */
-  exportReport(query: { from: string; to: string; employeeId?: number | null; status?: AttendanceStatus | null }): Observable<Blob> {
+  exportReport(query: { from: string; to: string; employeeId?: number | null; status?: AttendanceStatus | null; lateOnly?: boolean }): Observable<Blob> {
     let params = new HttpParams().set('from', query.from).set('to', query.to);
     if (query.employeeId) params = params.set('employeeId', query.employeeId);
     if (query.status) params = params.set('status', query.status);
+    if (query.lateOnly) params = params.set('lateOnly', true);
     return this.http.get('/api/attendance/export', { params, responseType: 'blob' }).pipe(
       // A failed download arrives as a Blob; read it back into the API's problem JSON so the usual error handling works.
       catchError((err: unknown) => err instanceof HttpErrorResponse && err.error instanceof Blob
@@ -47,6 +49,9 @@ export class AttendanceService {
           }))))
         : throwError(() => err)));
   }
+
+  /** Days worked and late arrivals per employee for a month ("yyyy-MM"), most late first. */
+  lateSummary(month: string): Observable<LateSummary> { return this.http.get<LateSummary>('/api/attendance/late-summary', { params: { month } }); }
 
   detail(id: number): Observable<AttendanceDetail> { return this.http.get<AttendanceDetail>(`/api/attendance/${id}`); }
 

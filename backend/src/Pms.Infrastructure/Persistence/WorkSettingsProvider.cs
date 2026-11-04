@@ -20,6 +20,7 @@ public class WorkSettingsProvider(PmsDbContext db) : IWorkSettingsProvider
             Read(SettingKeys.ShortDayMinutes, d.ShortDayMinutes),
             Read(SettingKeys.HalfDayMinutes, d.HalfDayMinutes),
             Read(SettingKeys.LunchLimitMinutes, d.LunchLimitMinutes),
-            Read(SettingKeys.TeaLimitMinutes, d.TeaLimitMinutes));
+            Read(SettingKeys.TeaLimitMinutes, d.TeaLimitMinutes),
+            Read(SettingKeys.LateAfterMinutes, d.LateAfterMinutes));
     }
 }

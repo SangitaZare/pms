@@ -6,7 +6,7 @@ export interface HelpSection { id: string; title: string; summary: string; items
 
 /** Used until the live numbers load, or if they cannot be read; the same as the app's defaults. */
 export const DEFAULT_RULES: WorkSettings = {
-  requiredWorkMinutes: 480, shortDayMinutes: 360, halfDayMinutes: 240, lunchLimitMinutes: 45, teaLimitMinutes: 15
+  requiredWorkMinutes: 480, shortDayMinutes: 360, halfDayMinutes: 240, lunchLimitMinutes: 45, teaLimitMinutes: 15, lateAfterMinutes: 585
 };
 
 /**
@@ -14,7 +14,15 @@ export const DEFAULT_RULES: WorkSettings = {
  * HR use the employee sections for their own attendance and leave, plus the team sections for running the company.
  * Admin does not clock in or take leave, so gets only the team sections and the settings.
  */
+/** 585 minutes after midnight as "9:45 AM". */
+function clockLabel(minutes: number): string {
+  const h = Math.floor(minutes / 60), m = minutes % 60;
+  return `${h % 12 === 0 ? 12 : h % 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`;
+}
+
 export function helpSections(role: Role, rules: WorkSettings): HelpSection[] {
+  const lateOff = rules.lateAfterMinutes >= 1440;
+  const lateAt = clockLabel(rules.lateAfterMinutes);
   const hours = formatDuration(rules.requiredWorkMinutes);
   const short = formatDuration(rules.shortDayMinutes);
   const half = formatDuration(rules.halfDayMinutes);
@@ -34,6 +42,9 @@ export function helpSections(role: Role, rules: WorkSettings): HelpSection[] {
         { question: 'How do I record my day?', answer: 'On the Dashboard or the Attendance page press Check In when you start and Check Out when you finish. The timer shows your worked time, without your breaks.' },
         { question: 'How do breaks work?', answer: `Press Start Break, choose Lunch, Tea or Personal, and press End Break when you are back. Lunch is limited to ${formatDuration(rules.lunchLimitMinutes)} and Tea to ${formatDuration(rules.teaLimitMinutes)} per break; Personal has no limit. Going over a limit is flagged with a "!" but never blocked.` },
         { question: 'How is my day judged?', answer: `Full Day: ${hours} or more worked. Short Day: ${short} up to just under ${hours}. Half Day: ${half} up to just under ${short}. Less than ${half} counts as Absent. Break time is not counted as worked time.` },
+        { question: 'What is a late mark?', answer: lateOff
+          ? 'Late marks are switched off at the moment, so arriving late is not recorded.'
+          : `If you check in after ${lateAt} (IST, to the minute), the day gets a Late mark: a "Late" tag in your timesheet and on the Today card, and a count of late days for the month. It does not change whether the day is a Full Day, Short Day or Half Day. You are not marked late on a weekend or holiday, on a day of approved leave, or on a day with first-half leave. If a mark is wrong, ask for a correction of your check-in time.` },
         { question: 'What if I check out early?', answer: 'If your worked time would make the day a Short Day or less, PMS asks you to confirm before it checks you out, so it cannot happen by accident.' },
         { question: 'I forgot to check out.', answer: 'A day still open at 11:59 PM IST is closed automatically as Missed Checkout. Open Attendance and press Request correction on that day (see the next question).' },
         { question: 'How do I ask for a correction?', answer: 'Open Attendance and press Request correction on the day. Enter the right check-in and check-out times (IST) and a reason of at least 10 characters, then send. HR is notified, and you get a notification when they approve or reject it (with their comment). You can cancel a request while it is waiting. Your breaks stay as recorded. You can ask about the last 30 days, one request per day at a time, and not for today while you are still checked in. For a day with no attendance record at all, or an older day, tell HR directly.' },
@@ -83,6 +94,9 @@ export function helpSections(role: Role, rules: WorkSettings): HelpSection[] {
       items: [
         { question: 'How do I see who is in today?', answer: 'Attendance, then Live today, shows who has checked in, who is on a break, who is on leave and who has not checked in. The Dashboard shows the same numbers.' },
         { question: 'How do I get a report for a period?', answer: 'Attendance, then Date-range report. Pick the dates (up to 93 days) and optionally an employee or a status. Days with no record appear as Absent or On Leave.' },
+        { question: 'How do I see who is arriving late?', answer: lateOff
+          ? 'Late marks are switched off in Settings. Turn them on there (Admin) to start recording them.'
+          : `Attendance, then Late arrivals, shows for a month how many days each person worked and how many were late (after ${lateAt} IST), most late first. For the individual days, use the Date-range report and tick Late only; the export keeps that filter and has a Late column. Weekend and holiday work is not counted.` },
         { question: 'How do I export it?', answer: 'Press Export CSV on the report. You get every row for your filters, not just the visible page. Worked time is given as h:mm and as decimal hours; add up the decimal column in Excel for totals.' },
         { question: 'How do I correct a record?', answer: 'Press Correct on a row, fix check-in, check-out and breaks, and give a reason. The old and new values are kept, the status is recalculated, and the employee is notified.' },
         { question: 'How do I handle correction requests from employees?', answer: 'Open Correction requests in the menu. Each shows what is recorded, the times the employee asked for, and their reason. Approve to apply the times as a correction (the old and new values are kept, the status is recalculated, and the employee is notified), or Reject with a comment they will read. Breaks stay as recorded; if the requested times would not fit around them, reject it and use Correct to fix the day. You cannot decide your own request: another HR or the Admin does.' }
@@ -117,7 +131,8 @@ export function helpSections(role: Role, rules: WorkSettings): HelpSection[] {
     id: 'admin-settings', title: 'Admin settings', summary: 'Work hours and break limits for the whole company.',
     items: [
       { question: 'What can I change?', answer: `Settings sets the required hours (now ${hours}), the Short Day and Half Day thresholds (now ${short} and ${half}) and the Lunch and Tea break limits (now ${formatDuration(rules.lunchLimitMinutes)} and ${formatDuration(rules.teaLimitMinutes)}).` },
-      { question: 'When does a change apply?', answer: 'From the next check-out. Days that are already closed keep the status they were given.' }
+      { question: 'How do I set the late-arrival time?', answer: `In Settings, under Late arrivals, choose the time after which a check-in is late (now ${lateOff ? 'switched off' : lateAt}, IST), or untick Mark late arrivals to switch late marks off. It applies to check-ins from then on; days already marked keep their mark.` },
+      { question: 'When does a change apply?', answer: 'Work hours and break limits apply from the next check-out; days that are already closed keep the status they were given.' }
     ]
   };
 

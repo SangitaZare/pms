@@ -43,6 +43,7 @@ const MAX_DAYS_BACK = 30;
             @if (s.summary.absentDays) { <span class="b-red badge">{{ s.summary.absentDays }} Absent</span> }
             @if (s.summary.leaveDays) { <span class="b-indigo badge">{{ s.summary.leaveDays }} On leave</span> }
             @if (s.summary.missedCheckouts) { <span class="b-red badge">{{ s.summary.missedCheckouts }} Missed checkout</span> }
+            @if (s.summary.lateDays) { <span class="b-amber badge" title="Days you checked in after the late-arrival time">{{ s.summary.lateDays }} Late</span> }
             @if (s.summary.extraDays) { <span class="b-blue badge">{{ s.summary.extraDays }} Extra day</span> }
           </div>
 
@@ -71,6 +72,7 @@ const MAX_DAYS_BACK = 30;
                       <td>{{ r.workedMinutes === null ? '—' : duration(r.workedMinutes) }}</td>
                       <td>
                         <app-status-badge [status]="r.status" [label]="rowLabel(r.status, r.date)" />
+                        @if (r.isLate) { <span class="late" title="Checked in after the late-arrival time">Late</span> }
                         @if (r.isCorrected) { <span class="corrected" title="Corrected by HR">corrected</span> }
                       </td>
                       <td class="act">
@@ -124,6 +126,7 @@ const MAX_DAYS_BACK = 30;
     .flag { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 50%; background: #FEF3C7; color: #B45309; font-size: 11px; font-weight: 700; margin-left: 6px; }
     .corrected { font-size: 11px; color: var(--faint); margin-left: 8px; }
     .act { text-align: right; white-space: nowrap; }
+    .late { font-size: 11px; font-weight: 600; color: #B45309; background: #FEF3C7; border-radius: 999px; padding: 1px 8px; margin-left: 8px; }
   `]
 })
 export class AttendanceComponent {

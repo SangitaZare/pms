@@ -56,7 +56,7 @@ public partial class AttendanceService
         int Count(AttendanceStatus s) => rows.Count(r => r.Status == s);
         var summary = new TimesheetSummary(Count(AttendanceStatus.FullDay), Count(AttendanceStatus.ShortDay), Count(AttendanceStatus.HalfDay),
             Count(AttendanceStatus.Absent), Count(AttendanceStatus.OnLeave), Count(AttendanceStatus.ExtraDay),
-            Count(AttendanceStatus.MissedCheckout), rows.Sum(r => r.WorkedMinutes ?? 0));
+            Count(AttendanceStatus.MissedCheckout), rows.Sum(r => r.WorkedMinutes ?? 0), rows.Count(r => r.IsLate));
         return new TimesheetDto($"{first:yyyy-MM}", rows, summary);
     }
 
@@ -200,7 +200,7 @@ public partial class AttendanceService
             .Where(r => r.WorkDate >= from && r.WorkDate <= to && ids.Contains(r.EmployeeId))
             .Select(r => new
             {
-                r.Id, r.EmployeeId, r.WorkDate, r.CheckInUtc, r.CheckOutUtc, r.BreakMinutes, r.WorkedMinutes, r.Status, r.IsCorrected,
+                r.Id, r.EmployeeId, r.WorkDate, r.CheckInUtc, r.CheckOutUtc, r.BreakMinutes, r.WorkedMinutes, r.Status, r.IsCorrected, r.IsLate,
                 Exceeded = r.Breaks.Any(b => b.ExceededLimit)
             })
             .ToListAsync(ct);
@@ -211,11 +211,11 @@ public partial class AttendanceService
             var e = byId[r.EmployeeId];
             var hasWorked = r.Status is not (AttendanceStatus.InProgress or AttendanceStatus.MissedCheckout);
             rows.Add(new AttendanceReportRowDto(r.Id, e.Id, e.EmployeeCode, e.FullName, r.WorkDate, r.CheckInUtc, r.CheckOutUtc,
-                r.BreakMinutes, hasWorked ? r.WorkedMinutes : null, r.Status, r.IsCorrected, r.Exceeded));
+                r.BreakMinutes, hasWorked ? r.WorkedMinutes : null, r.Status, r.IsCorrected, r.Exceeded, r.IsLate));
         }
 
         // Days with no record are worked out from the calendar, so "who was absent" is answered too.
-        if (query.Status is null or AttendanceStatus.Absent or AttendanceStatus.OnLeave)
+        if (!query.LateOnly && query.Status is null or AttendanceStatus.Absent or AttendanceStatus.OnLeave)
         {
             var days = await DayContext.LoadAsync(db, from, to, ids, ct);
             var recorded = records.Select(r => (r.EmployeeId, r.WorkDate)).ToHashSet();
@@ -237,7 +237,27 @@ public partial class AttendanceService
         }
 
         return rows.Where(r => query.Status is null || r.Status == query.Status)
+            .Where(r => !query.LateOnly || r.IsLate)
             .OrderByDescending(r => r.Date).ThenBy(r => r.EmployeeName).ThenBy(r => r.EmployeeId).ToList();
+    }
+
+    public async Task<LateSummaryDto> GetLateSummaryAsync(string? month, CancellationToken ct = default)
+    {
+        var (first, last) = ParseMonth(month, Today);
+        var settings = await settingsProvider.GetAsync(ct);
+
+        // Weekend and holiday work (Extra Day) is not a working day, so it neither counts as a day worked nor can be late.
+        var rows = await (from r in db.AttendanceRecords.AsNoTracking()
+                          join e in db.Employees on r.EmployeeId equals e.Id
+                          join d in db.Departments on e.DepartmentId equals d.Id
+                          where r.WorkDate >= first && r.WorkDate <= last && r.Status != AttendanceStatus.ExtraDay
+                          group r by new { e.Id, e.EmployeeCode, e.FirstName, e.LastName, Department = d.Name } into g
+                          select new { g.Key.Id, g.Key.EmployeeCode, g.Key.FirstName, g.Key.LastName, g.Key.Department, DaysWorked = g.Count(), LateDays = g.Count(x => x.IsLate) })
+            .ToListAsync(ct);
+
+        var ordered = rows.OrderByDescending(r => r.LateDays).ThenBy(r => r.FirstName).ThenBy(r => r.LastName)
+            .Select(r => new LateSummaryRowDto(r.Id, r.EmployeeCode, $"{r.FirstName} {r.LastName}", r.Department, r.DaysWorked, r.LateDays)).ToList();
+        return new LateSummaryDto($"{first:yyyy-MM}", settings.LateAfterMinutes, ordered);
     }
 
     public async Task<AttendanceDetailDto> GetDetailAsync(int recordId, CancellationToken ct = default)
@@ -271,7 +291,7 @@ public partial class AttendanceService
         int? worked = open ? WorkTimeCalculator.LiveWorkedMinutes(r.CheckInUtc, now, completed, running?.StartUtc)
             : r.Status == AttendanceStatus.MissedCheckout ? null
             : r.WorkedMinutes;
-        return new AttendanceDayDto(r.WorkDate, r.Id, r.CheckInUtc, r.CheckOutUtc, breaks, worked, r.Status, r.IsCorrected, r.Breaks.Any(b => b.ExceededLimit));
+        return new AttendanceDayDto(r.WorkDate, r.Id, r.CheckInUtc, r.CheckOutUtc, breaks, worked, r.Status, r.IsCorrected, r.Breaks.Any(b => b.ExceededLimit), r.IsLate);
     }
 
     private static (DateOnly First, DateOnly Last) ParseMonth(string? month, DateOnly today)

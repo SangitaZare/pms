@@ -1,6 +1,6 @@
 # PMS Backend: Swagger Test Checklist
 
-Manual acceptance test for the whole API, done in Swagger UI. **237 checks**. Each has an ID (A1, B3 ...) so a
+Manual acceptance test for the whole API, done in Swagger UI. **244 checks**. Each has an ID (A1, B3 ...) so a
 failure can be reported as "B3 failed: got 500".
 
 How to read a line: `- [ ] **ID** action → expected result`. Tick the box when it behaves as written.
@@ -449,6 +449,20 @@ You need a finished day of Rahul's from the last 30 days: use its `recordId` fro
 
 ---
 
+## 14. Late arrivals
+
+A check-in after the cut-off time of day (IST, to the minute; default 9:45 AM) is a late mark. It is stored on the day at check-in.
+
+- [ ] **N1** `GET /api/settings` as the Admin and `GET /api/work-rules` as anyone signed in include `lateAfterMinutes` (default **585**, which is 9:45 AM). `PUT /api/settings` with `lateAfterMinutes` **630** → **200** and it reads back; **359** or **1441** → **400** `errors.lateAfterMinutes`; **1440** (midnight) → **200**, which turns late marks off.
+- [ ] **N2** As Rahul, check in **after** the cut-off (set `lateAfterMinutes` to a time earlier than now, or use a day when you are past 9:45 AM): `GET /api/attendance/today` has `isLate` **true**. Check in **before** it: `isLate` false. A check-in at exactly 9:45 (any seconds) is **not** late; 9:46 is.
+- [ ] **N3** Never late: a check-in on a **weekend or holiday**, on a day of **approved full-day leave**, or on a day with **approved first-half leave**. A day with **second-half** leave is still late if you arrive after the cut-off.
+- [ ] **N4** `GET /api/attendance/my?month=...` as Rahul: late days have `isLate` true, and `summary.lateDays` is the count.
+- [ ] **N5** As Priya, `GET /api/attendance/report?from=...&to=...` rows carry `isLate`. Add `lateOnly=true` → **only** late rows, and no Absent/On Leave days worked out from the calendar. `GET /api/attendance/export` with the same `lateOnly` → a CSV with a `Late` column (after `Status`) and only those rows.
+- [ ] **N6** `GET /api/attendance/late-summary?month=2026-11` as Priya → one row per employee with attendance that month: `daysWorked`, `lateDays`, `department`, most late days first; `lateAfterMinutes` is the current cut-off. Weekend/holiday work (Extra Day) is not counted. No `month` → the current month. `month=November` → **400**. As Rahul → **403**. Without a token → **401**.
+- [ ] **N7** A mark is decided at check-in: change `lateAfterMinutes` afterwards and **existing days keep their mark**. When HR correct a day (`PUT /api/attendance/{id}/correction`) or approve a correction request, the mark is worked out again from the **new check-in time** with the current setting.
+
+---
+
 ## Sign-off
 
 | Section | Checks | Passed | Failed (IDs) |
@@ -466,6 +480,7 @@ You need a finished day of Rahul's from the last 30 days: use its `recordId` fro
 | 11 Cross-cutting | K1-K7 | | |
 | 12 Announcements | L1-L8 | | |
 | 13 Correction requests | M1-M10 | | |
+| 14 Late arrivals | N1-N7 | | |
 
 **Release rule:** no check may fail with a **500**. Any failed check is reported with its ID, the request you sent, and the
 response, and is fixed on its own branch before the frontend starts.

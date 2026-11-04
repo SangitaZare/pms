@@ -52,7 +52,8 @@ public record TodayAttendanceDto(
     int RemainingMinutes,
     DateTime? ExpectedLeaveTimeUtc,
     AttendanceStatus? ProjectedStatus,
-    IReadOnlyList<BreakDto> Breaks);
+    IReadOnlyList<BreakDto> Breaks,
+    bool IsLate = false);
 
 public record AttendanceDayDto(
     DateOnly Date,
@@ -63,10 +64,11 @@ public record AttendanceDayDto(
     int? WorkedMinutes,
     AttendanceStatus Status,
     bool IsCorrected,
-    bool BreakLimitExceeded);
+    bool BreakLimitExceeded,
+    bool IsLate = false);
 
 public record TimesheetSummary(
-    int FullDays, int ShortDays, int HalfDays, int AbsentDays, int LeaveDays, int ExtraDays, int MissedCheckouts, int TotalWorkedMinutes);
+    int FullDays, int ShortDays, int HalfDays, int AbsentDays, int LeaveDays, int ExtraDays, int MissedCheckouts, int TotalWorkedMinutes, int LateDays = 0);
 
 /// <summary>Newest day first, from the 1st (or the joining date) up to today.</summary>
 public record TimesheetDto(string Month, IReadOnlyList<AttendanceDayDto> Rows, TimesheetSummary Summary);
@@ -94,7 +96,8 @@ public record AttendanceReportQuery(
     int? EmployeeId = null,
     AttendanceStatus? Status = null,
     int Page = 1,
-    int PageSize = 50);
+    int PageSize = 50,
+    bool LateOnly = false);
 
 /// <summary>RecordId is null for a day with no record (Absent or On Leave worked out from the calendar).</summary>
 public record AttendanceReportRowDto(
@@ -109,7 +112,13 @@ public record AttendanceReportRowDto(
     int? WorkedMinutes,
     AttendanceStatus Status,
     bool IsCorrected,
-    bool BreakLimitExceeded);
+    bool BreakLimitExceeded,
+    bool IsLate = false);
+
+public record LateSummaryRowDto(int EmployeeId, string EmployeeCode, string EmployeeName, string Department, int DaysWorked, int LateDays);
+
+/// <summary>LateAfterMinutes is the current cut-off (minutes after midnight, IST); 1440 means late marks are off. Most late days first.</summary>
+public record LateSummaryDto(string Month, int LateAfterMinutes, IReadOnlyList<LateSummaryRowDto> Rows);
 
 public record CorrectionDto(int Id, string CorrectedBy, DateTime CorrectedAtUtc, string Reason, JsonElement OldValues, JsonElement NewValues);
 
