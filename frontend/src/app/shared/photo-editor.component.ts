@@ -1,8 +1,12 @@
 import { Component, inject, input, output, signal } from '@angular/core';
+import { MatDialog } from '@angular/material/dialog';
+import { firstValueFrom } from 'rxjs';
 import { toApiError } from '../core/api-error';
 import { NotifyService } from '../core/notify.service';
 import { PhotoError, PhotoService } from '../core/photo.service';
 import { AvatarComponent } from './avatar.component';
+import { PhotoCropDialogComponent } from './photo-crop-dialog.component';
+import { Framing } from './photo-framing';
 
 /** Shows a person's picture with Change and Remove buttons. Tells the parent the new version (null once removed). */
 @Component({
@@ -41,6 +45,7 @@ export class PhotoEditorComponent {
 
   private readonly photos = inject(PhotoService);
   private readonly notify = inject(NotifyService);
+  private readonly dialog = inject(MatDialog);
   protected readonly busy = signal(false);
 
   protected async chosen(event: Event): Promise<void> {
@@ -50,8 +55,14 @@ export class PhotoEditorComponent {
     if (!file || this.busy()) return;
 
     this.busy.set(true);
+    let bitmap: ImageBitmap | null = null;
     try {
-      const picture = await this.photos.prepare(file);
+      bitmap = await this.photos.read(file);
+      const framing = await firstValueFrom(
+        this.dialog.open<PhotoCropDialogComponent, { bitmap: ImageBitmap }, Framing | null>(PhotoCropDialogComponent, { data: { bitmap }, autoFocus: false }).afterClosed());
+      if (!framing) { this.busy.set(false); return; } // cancelled
+
+      const picture = await this.photos.render(bitmap, framing);
       this.photos.upload(this.employeeId(), picture).subscribe({
         next: version => { this.busy.set(false); this.changed.emit(version); this.notify.success('Picture updated'); },
         error: err => { this.busy.set(false); this.notify.error(toApiError(err).detail); }
@@ -59,6 +70,8 @@ export class PhotoEditorComponent {
     } catch (e) {
       this.busy.set(false);
       this.notify.error(e instanceof PhotoError ? e.message : 'The picture could not be prepared.');
+    } finally {
+      bitmap?.close();
     }
   }
 

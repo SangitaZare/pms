@@ -68,19 +68,19 @@ describe('PhotoService', () => {
 
   it('refuses a file that is not a JPG, PNG or WebP', async () => {
     const gif = new File(['GIF89a'], 'a.gif', { type: 'image/gif' });
-    await expect(photos.prepare(gif)).rejects.toBeInstanceOf(PhotoError);
+    await expect(photos.read(gif)).rejects.toBeInstanceOf(PhotoError);
   });
 
   it('refuses a huge file before reading it', async () => {
     const huge = new File([''], 'big.jpg', { type: 'image/jpeg' });
     Object.defineProperty(huge, 'size', { value: 16 * 1024 * 1024 });
-    await expect(photos.prepare(huge)).rejects.toThrow(/too large/);
+    await expect(photos.read(huge)).rejects.toThrow(/too large/);
   });
 
   it('says so when the browser cannot read the picture', async () => {
     vi.stubGlobal('createImageBitmap', () => Promise.reject(new Error('bad')));
     try {
-      await expect(photos.prepare(new File(['junk'], 'a.jpg', { type: 'image/jpeg' }))).rejects.toThrow(/could not be read/);
+      await expect(photos.read(new File(['junk'], 'a.jpg', { type: 'image/jpeg' }))).rejects.toThrow(/could not be read/);
     } finally {
       vi.unstubAllGlobals();
     }
