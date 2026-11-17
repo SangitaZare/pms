@@ -42,6 +42,7 @@ public static class DependencyInjection
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<IEmployeeService, EmployeeService>();
         services.AddScoped<IDepartmentService, DepartmentService>();
+        services.AddScoped<IEmployeePhotoService, EmployeePhotoService>();
         services.AddScoped<ILeaveService, LeaveService>();
         services.AddScoped<ICalendarService, CalendarService>();
         services.AddScoped<IAnnouncementService, AnnouncementService>();

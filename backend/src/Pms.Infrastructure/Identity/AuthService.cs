@@ -150,7 +150,7 @@ public class AuthService(
             ?? throw new UnauthorizedAppException("Your session has expired. Please sign in again.", "session_expired");
         var employee = await LoadEmployeeAsync(user.Id, ct)
             ?? throw new UnauthorizedAppException("Your session has expired. Please sign in again.", "session_expired");
-        return ToDto(user, employee, await RoleOfAsync(user));
+        return ToDto(user, employee, await RoleOfAsync(user), await PhotoVersionAsync(employee.Id, ct));
     }
 
     private Task<Employee?> LoadEmployeeAsync(string userId, CancellationToken ct) =>
@@ -170,7 +170,7 @@ public class AuthService(
         if (save)
             await db.SaveChangesAsync(ct);
 
-        return new AuthResponse(access, accessExpires, refresh, refreshExpires, ToDto(user, employee, role));
+        return new AuthResponse(access, accessExpires, refresh, refreshExpires, ToDto(user, employee, role, await PhotoVersionAsync(employee.Id, ct)));
     }
 
     private async Task RevokeAllAsync(string userId, CancellationToken ct)
@@ -188,7 +188,11 @@ public class AuthService(
         return new LockedException($"Too many failed attempts. Try again in {minutes} minute(s) or ask HR to unlock your account.");
     }
 
-    private static CurrentUserDto ToDto(ApplicationUser user, Employee e, string role) => new(
+    private async Task<long?> PhotoVersionAsync(int employeeId, CancellationToken ct) =>
+        Pms.Application.Employees.PhotoVersion.Of(
+            await db.EmployeePhotos.AsNoTracking().Where(p => p.EmployeeId == employeeId).Select(p => (DateTime?)p.UpdatedAtUtc).FirstOrDefaultAsync(ct));
+
+    private static CurrentUserDto ToDto(ApplicationUser user, Employee e, string role, long? photoVersion) => new(
         e.Id, e.EmployeeCode, e.Email, e.FirstName, e.LastName, e.FullName, role,
-        e.Department?.Name ?? string.Empty, e.Designation, user.MustChangePassword, e.Mobile, e.DateOfBirth, e.DateOfJoining);
+        e.Department?.Name ?? string.Empty, e.Designation, user.MustChangePassword, e.Mobile, e.DateOfBirth, e.DateOfJoining, photoVersion);
 }

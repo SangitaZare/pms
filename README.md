@@ -182,7 +182,7 @@ end to end in the author's environment, so try it before relying on it.
 | **Backend unit tests** | `dotnet test` from `backend/` | 616 tests, in-memory database, no SQL Server needed |
 | **Frontend unit tests** | `npx ng test --watch=false` from `frontend/` | 177 tests |
 | **Production build** | `npx ng build` from `frontend/` | |
-| **API acceptance checklist** | `docs/SWAGGER-TEST-CHECKLIST.md`, done by hand in Swagger UI | 244 checks, each with an ID |
+| **API acceptance checklist** | `docs/SWAGGER-TEST-CHECKLIST.md`, done by hand in Swagger UI | 251 checks, each with an ID |
 | **Continuous integration** | `.github/workflows/ci.yml` runs the backend build and tests, then the frontend install, tests and build, on every push to `main` and every pull request | |
 
 Rules that matter are tested at the service level (status calculation, leave counting, late marks, corrections, approvals and their

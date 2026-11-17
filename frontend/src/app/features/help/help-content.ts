@@ -74,6 +74,7 @@ export function helpSections(role: Role, rules: WorkSettings): HelpSection[] {
       id: 'account', title: 'Your account', summary: 'Profile, password and signing out.',
       items: [
         { question: 'How do I change my password?', answer: 'Open Profile and choose Change password. The rules for a good password are shown on that page.' },
+        { question: 'How do I add or change my profile picture?', answer: 'Open Profile and choose Add photo (or Change photo). Pick a JPG, PNG or WebP picture; large photos are shrunk for you. Your picture then shows next to your name at the top and in employee lists. Choose Remove to go back to your initials. HR can also change an employee\'s picture from their Edit page.' },
         { question: 'I forgot my password or I am locked out.', answer: 'Too many wrong attempts lock the account for a while. Ask HR to unlock it or reset your password; you will be asked to choose a new one when you sign in.' },
         { question: 'Something looks wrong in my attendance.', answer: 'Press Request correction on that day in Attendance. For anything a request cannot cover (older days, breaks), tell HR: they can correct check-in, check-out and breaks with a reason, and you are notified when they do.' }
       ]

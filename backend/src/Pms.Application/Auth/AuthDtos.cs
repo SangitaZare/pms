@@ -21,7 +21,8 @@ public record CurrentUserDto(
     bool MustChangePassword,
     string Mobile,
     DateOnly DateOfBirth,
-    DateOnly DateOfJoining);
+    DateOnly DateOfJoining,
+    long? PhotoVersion = null);
 
 public record AuthResponse(
     string AccessToken,

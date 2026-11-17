@@ -47,7 +47,7 @@ const PAGE_SIZE = 15;
                   <tr>
                     <td>
                       <div class="who">
-                        <app-avatar [name]="e.fullName" [size]="30" />
+                        <app-avatar [name]="e.fullName" [size]="30" [employeeId]="e.id" [photoVersion]="e.photoVersion" />
                         <div><p>{{ e.fullName }}</p><p class="faint" style="font-size: 11.5px">{{ e.email }}</p></div>
                       </div>
                     </td>

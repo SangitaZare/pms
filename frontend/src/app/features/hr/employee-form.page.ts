@@ -14,6 +14,7 @@ import { DateFieldComponent } from '../../shared/date-field.component';
 import { fromIsoDate, toIsoDate } from '../../shared/dates';
 import { FieldErrorComponent } from '../../shared/field-error.component';
 import { IconComponent } from '../../shared/icon.component';
+import { PhotoEditorComponent } from '../../shared/photo-editor.component';
 import { StatusBadgeComponent } from '../../shared/status-badge.component';
 import { TempPasswordDialogComponent } from './temp-password-dialog.component';
 
@@ -48,7 +49,7 @@ const notFarAhead = (c: AbstractControl): ValidationErrors | null => {
 
 @Component({
   selector: 'app-employee-form',
-  imports: [ReactiveFormsModule, RouterLink, MatProgressSpinnerModule, DateFieldComponent, FieldErrorComponent, IconComponent, StatusBadgeComponent],
+  imports: [ReactiveFormsModule, RouterLink, MatProgressSpinnerModule, DateFieldComponent, FieldErrorComponent, IconComponent, PhotoEditorComponent, StatusBadgeComponent],
   template: `
     <div class="page" style="max-width: 800px">
       <a class="back" routerLink="/hr/employees"><app-icon name="back" [size]="16" /> Back to employees</a>
@@ -129,6 +130,13 @@ const notFarAhead = (c: AbstractControl): ValidationErrors | null => {
         </form>
 
         @if (employee(); as e) {
+          @if (!readOnly() || isSelf()) {
+            <div class="card" style="padding: 24px">
+              <p class="title" style="margin-bottom: 14px">Profile picture</p>
+              <app-photo-editor [employeeId]="e.id" [name]="e.fullName" [version]="e.photoVersion" [size]="64" (changed)="photoChanged($event)" />
+            </div>
+          }
+
           <div class="card" style="padding: 24px">
             <div class="between">
               <p class="title">Account status</p>
@@ -216,6 +224,11 @@ export class EmployeeFormComponent {
       this.header.set(id ? 'Edit employee' : 'Add employee');
       if (id) this.load(Number(id));
     });
+  }
+
+  protected photoChanged(version: number | null): void {
+    this.employee.update(e => (e ? { ...e, photoVersion: version } : e));
+    if (this.isSelf()) this.auth.setPhotoVersion(version);
   }
 
   protected bad(field: 'firstName' | 'lastName' | 'mobile' | 'departmentId' | 'designation' | 'email'): boolean {
