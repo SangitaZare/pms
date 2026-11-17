@@ -60,7 +60,7 @@ interface NavSection { heading: string | null; items: NavItem[]; }
             @if (header.actions(); as actions) { <ng-container [ngTemplateOutlet]="actions" /> }
             <app-notification-bell />
             <button type="button" class="user" [matMenuTriggerFor]="userMenu">
-              <app-avatar [name]="user()?.fullName ?? ''" />
+              <app-avatar [name]="user()?.fullName ?? ''" [employeeId]="user()?.employeeId" [photoVersion]="user()?.photoVersion" />
               <span class="user-name">{{ user()?.fullName }}</span>
             </button>
             <mat-menu #userMenu="matMenu" xPosition="before">

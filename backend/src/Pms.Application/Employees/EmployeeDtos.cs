@@ -46,7 +46,8 @@ public record EmployeeDto(
     string Role,
     bool IsActive,
     bool IsLocked,
-    bool MustChangePassword);
+    bool MustChangePassword,
+    long? PhotoVersion = null);
 
 /// <summary>The temporary password is shown to HR exactly once and is never stored in readable form.</summary>
 public record CreateEmployeeResponse(EmployeeDto Employee, string TemporaryPassword);

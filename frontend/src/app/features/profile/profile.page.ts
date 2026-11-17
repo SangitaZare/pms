@@ -3,20 +3,21 @@ import { Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { CurrentUser } from '../../core/api.models';
+import { AuthService } from '../../core/auth.service';
 import { PageHeaderService } from '../../layout/page-header.service';
-import { AvatarComponent } from '../../shared/avatar.component';
+import { PhotoEditorComponent } from '../../shared/photo-editor.component';
 import { PIPES } from '../../shared/pipes';
 
 /** The signed-in person's own details. Changing them is HR's job; changing the password is theirs. */
 @Component({
   selector: 'app-profile',
-  imports: [RouterLink, MatProgressSpinnerModule, AvatarComponent, PIPES],
+  imports: [RouterLink, MatProgressSpinnerModule, PhotoEditorComponent, PIPES],
   template: `
     <div class="page">
       @if (me(); as u) {
         <div class="row row-start">
           <div class="card" style="flex: 1; min-width: 280px; padding: 28px; text-align: center">
-            <app-avatar [name]="u.fullName" [size]="72" style="margin-bottom: 14px" />
+            <app-photo-editor [employeeId]="u.employeeId" [name]="u.fullName" [version]="u.photoVersion" [size]="88" [stacked]="true" (changed)="photoChanged($event)" style="display: block; margin-bottom: 14px" />
             <p style="font-size: 16px; font-weight: 700">{{ u.fullName }}</p>
             <p class="faint" style="font-size: 13px; margin: 4px 0 14px">{{ u.designation }} &middot; {{ u.department }}</p>
             <span class="badge b-green">Active</span>
@@ -62,11 +63,17 @@ import { PIPES } from '../../shared/pipes';
 })
 export class ProfileComponent {
   private readonly http = inject(HttpClient);
+  private readonly auth = inject(AuthService);
   protected readonly me = signal<CurrentUser | null>(null);
 
   constructor() {
     inject(PageHeaderService).set('My Profile');
     this.http.get<CurrentUser>('/api/auth/me').subscribe({ next: u => this.me.set(u), error: () => this.me.set(null) });
+  }
+
+  protected photoChanged(version: number | null): void {
+    this.me.update(u => (u ? { ...u, photoVersion: version } : u));
+    this.auth.setPhotoVersion(version);
   }
 
   /** "9876543210" shown as "98765 43210". */

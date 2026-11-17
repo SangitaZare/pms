@@ -80,6 +80,12 @@ export class AuthService {
     if (s && !s.user.mustChangePassword) this.set({ ...s, user: { ...s.user, mustChangePassword: true } });
   }
 
+  /** The signed-in person changed or removed their own picture. */
+  setPhotoVersion(version: number | null): void {
+    const s = this.session();
+    if (s) this.set({ ...s, user: { ...s.user, photoVersion: version } });
+  }
+
   private endSession(): void {
     this.clear();
     this.router.navigate(['/login']);

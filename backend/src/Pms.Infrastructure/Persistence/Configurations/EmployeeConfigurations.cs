@@ -14,6 +14,17 @@ public class DepartmentConfiguration : IEntityTypeConfiguration<Department>
     }
 }
 
+public class EmployeePhotoConfiguration : IEntityTypeConfiguration<EmployeePhoto>
+{
+    public void Configure(EntityTypeBuilder<EmployeePhoto> b)
+    {
+        b.Property(x => x.ContentType).HasMaxLength(40).IsRequired();
+        b.Property(x => x.Content).IsRequired();
+        b.HasIndex(x => x.EmployeeId).IsUnique();
+        b.HasOne<Employee>().WithOne().HasForeignKey<EmployeePhoto>(x => x.EmployeeId).OnDelete(DeleteBehavior.Cascade);
+    }
+}
+
 public class EmployeeConfiguration : IEntityTypeConfiguration<Employee>
 {
     public void Configure(EntityTypeBuilder<Employee> b)

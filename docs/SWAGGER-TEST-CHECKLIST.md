@@ -1,6 +1,6 @@
 # PMS Backend: Swagger Test Checklist
 
-Manual acceptance test for the whole API, done in Swagger UI. **244 checks**. Each has an ID (A1, B3 ...) so a
+Manual acceptance test for the whole API, done in Swagger UI. **251 checks**. Each has an ID (A1, B3 ...) so a
 failure can be reported as "B3 failed: got 500".
 
 How to read a line: `- [ ] **ID** action → expected result`. Tick the box when it behaves as written.
@@ -463,6 +463,20 @@ A check-in after the cut-off time of day (IST, to the minute; default 9:45 AM) i
 
 ---
 
+## 15. Profile pictures
+
+One picture per employee, JPG, PNG or WebP, up to 2 MB. In Swagger, `PUT /api/employees/{employeeId}/photo` takes a multipart form field named `file`. The type is read from the file's first bytes, not from its name or the label the browser sends.
+
+- [ ] **O1** As Rahul, `GET /api/employees/{Meera's id}/photo` when she has no picture → **404**. Without a token, all of `GET`, `PUT` and `DELETE` on `/api/employees/{id}/photo` → **401**.
+- [ ] **O2** As Rahul, `PUT /api/employees/{Rahul's id}/photo` with a real JPG → **200** `{ "photoVersion": <number> }`. Then `GET` the same URL → **200**, the image, `Content-Type` `image/jpeg`, header `X-Content-Type-Options: nosniff`. A PNG and a WebP are also **200** and come back with their own `Content-Type`.
+- [ ] **O3** The version is carried everywhere: `GET /api/auth/me` (as Rahul), `GET /api/employees/{id}` and the `GET /api/employees` list (as Priya) all show `photoVersion` equal to the number from O2. Someone with no picture has `photoVersion` **null**. The list's `total` is unchanged.
+- [ ] **O4** Refused with **400** and `errors.photo`: an SVG file; a GIF; a text file renamed to `x.jpg`; a file with no bytes; a file over **2 MB** (a body over about 2.06 MB may be refused earlier with **413**). Nothing is stored after any of them: `GET` still shows the old picture, or **404** if there was none. `PUT` with no `file` field → **400**.
+- [ ] **O5** Who may change which picture: Rahul for Meera → **403**; Priya for Rahul → **200**; Priya for her own → **200**; Priya for the Admin or another HR user → **403** `Only an Admin can change an HR or Admin picture.`; the Admin for anyone → **200**. An id that does not exist → **404**.
+- [ ] **O6** Replace: `PUT` again for Rahul → **200** with a **different** `photoVersion`, and `GET` returns the new image. Only one picture is kept.
+- [ ] **O7** `DELETE /api/employees/{Rahul's id}/photo` as Rahul → **204**; `GET` → **404**; `photoVersion` is null again; a second `DELETE` → **204** (no error). Deactivated employees keep their picture, and any signed-in person can still `GET` it.
+
+---
+
 ## Sign-off
 
 | Section | Checks | Passed | Failed (IDs) |
@@ -481,6 +495,7 @@ A check-in after the cut-off time of day (IST, to the minute; default 9:45 AM) i
 | 12 Announcements | L1-L8 | | |
 | 13 Correction requests | M1-M10 | | |
 | 14 Late arrivals | N1-N7 | | |
+| 15 Profile pictures | O1-O7 | | |
 
 **Release rule:** no check may fail with a **500**. Any failed check is reported with its ID, the request you sent, and the
 response, and is fixed on its own branch before the frontend starts.

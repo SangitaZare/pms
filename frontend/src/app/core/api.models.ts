@@ -23,7 +23,7 @@ export interface Paged<T> { items: T[]; total: number; page: number; pageSize: n
 export interface CurrentUser {
   employeeId: number; employeeCode: string; email: string; firstName: string; lastName: string; fullName: string;
   role: Role; department: string; designation: string; mustChangePassword: boolean;
-  mobile: string; dateOfBirth: string; dateOfJoining: string;
+  mobile: string; dateOfBirth: string; dateOfJoining: string; photoVersion?: number | null;
 }
 export interface AuthResponse {
   accessToken: string; accessTokenExpiresAtUtc: string; refreshToken: string; refreshTokenExpiresAtUtc: string; user: CurrentUser;
@@ -35,7 +35,7 @@ export interface Department { id: number; name: string; }
 export interface Employee {
   id: number; employeeCode: string; firstName: string; lastName: string; fullName: string; email: string; mobile: string;
   departmentId: number; department: string; designation: string; dateOfJoining: string; dateOfBirth: string;
-  role: Role; isActive: boolean; isLocked: boolean; mustChangePassword: boolean;
+  role: Role; isActive: boolean; isLocked: boolean; mustChangePassword: boolean; photoVersion?: number | null;
 }
 export interface SaveEmployeeRequest {
   firstName: string; lastName: string; email: string; mobile: string; departmentId: number; designation: string;

@@ -224,11 +224,12 @@ public class EmployeeService(
         public string Role { get; init; } = string.Empty;
         public bool MustChangePassword { get; init; }
         public DateTimeOffset? LockoutEnd { get; init; }
+        public DateTime? PhotoUpdatedAtUtc { get; init; }
 
         public EmployeeDto ToDto(DateTimeOffset now) => new(
             Employee.Id, Employee.EmployeeCode, Employee.FirstName, Employee.LastName, Employee.FullName, Employee.Email,
             Employee.Mobile, Employee.DepartmentId, Department, Employee.Designation, Employee.DateOfJoining,
-            Employee.DateOfBirth, Role, Employee.IsActive, LockoutEnd > now, MustChangePassword);
+            Employee.DateOfBirth, Role, Employee.IsActive, LockoutEnd > now, MustChangePassword, Application.Employees.PhotoVersion.Of(PhotoUpdatedAtUtc));
     }
 
     private IQueryable<Row> Rows() =>
@@ -237,7 +238,11 @@ public class EmployeeService(
         join u in db.Users on e.UserId equals u.Id
         join ur in db.UserRoles on u.Id equals ur.UserId
         join r in db.Roles on ur.RoleId equals r.Id
-        select new Row { Employee = e, Department = d.Name, Role = r.Name!, MustChangePassword = u.MustChangePassword, LockoutEnd = u.LockoutEnd };
+        select new Row
+        {
+            Employee = e, Department = d.Name, Role = r.Name!, MustChangePassword = u.MustChangePassword, LockoutEnd = u.LockoutEnd,
+            PhotoUpdatedAtUtc = db.EmployeePhotos.Where(p => p.EmployeeId == e.Id).Select(p => (DateTime?)p.UpdatedAtUtc).FirstOrDefault()
+        };
 
     private async Task<(Employee Employee, ApplicationUser User, string Role)> LoadAsync(int id, CancellationToken ct)
     {
