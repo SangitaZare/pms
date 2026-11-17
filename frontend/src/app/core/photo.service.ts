@@ -1,10 +1,9 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, catchError, map, of, shareReplay } from 'rxjs';
+import { Framing, OUTPUT, sourceRect } from '../shared/photo-framing';
 
 export const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
-/** Pictures are shrunk to this many pixels on the longest side before upload. */
-export const PHOTO_MAX_SIDE = 512;
 export const PHOTO_MAX_INPUT_BYTES = 15 * 1024 * 1024;
 
 /** A problem the person can fix, in words they can read. */
@@ -45,34 +44,31 @@ export class PhotoService {
     return this.http.delete<void>(`/api/employees/${employeeId}/photo`);
   }
 
-  /** Checks the chosen file and shrinks it to a small JPEG, so a phone photo of several megabytes still uploads quickly. */
-  async prepare(file: File): Promise<Blob> {
+  /** Checks the chosen file and opens it, ready to be framed. */
+  async read(file: File): Promise<ImageBitmap> {
     if (!PHOTO_TYPES.includes(file.type)) throw new PhotoError('Choose a JPG, PNG or WebP picture.');
     if (file.size > PHOTO_MAX_INPUT_BYTES) throw new PhotoError('That picture is too large. Choose one under 15 MB.');
-
-    let bitmap: ImageBitmap;
     try {
-      bitmap = await createImageBitmap(file);
+      return await createImageBitmap(file);
     } catch {
       throw new PhotoError('That file could not be read as a picture.');
     }
+  }
 
-    try {
-      const scale = Math.min(1, PHOTO_MAX_SIDE / Math.max(bitmap.width, bitmap.height));
-      const canvas = document.createElement('canvas');
-      canvas.width = Math.max(1, Math.round(bitmap.width * scale));
-      canvas.height = Math.max(1, Math.round(bitmap.height * scale));
-      const context = canvas.getContext('2d');
-      if (!context) throw new PhotoError('This browser cannot prepare the picture.');
-      context.fillStyle = '#fff'; // transparent areas of a PNG would otherwise turn black in a JPEG
-      context.fillRect(0, 0, canvas.width, canvas.height);
-      context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  /** The framed part of the picture as a small square JPEG, so even a large phone photo uploads quickly. */
+  async render(bitmap: ImageBitmap, framing: Framing): Promise<Blob> {
+    const { sx, sy, size } = sourceRect(bitmap.width, bitmap.height, framing);
+    const canvas = document.createElement('canvas');
+    canvas.width = OUTPUT;
+    canvas.height = OUTPUT;
+    const context = canvas.getContext('2d');
+    if (!context) throw new PhotoError('This browser cannot prepare the picture.');
+    context.fillStyle = '#fff'; // transparent areas of a PNG would otherwise turn black in a JPEG
+    context.fillRect(0, 0, OUTPUT, OUTPUT);
+    context.drawImage(bitmap, sx, sy, size, size, 0, 0, OUTPUT, OUTPUT);
 
-      const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.85));
-      if (!blob) throw new PhotoError('This browser cannot prepare the picture.');
-      return blob;
-    } finally {
-      bitmap.close();
-    }
+    const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.88));
+    if (!blob) throw new PhotoError('This browser cannot prepare the picture.');
+    return blob;
   }
 }
