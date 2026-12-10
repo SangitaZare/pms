@@ -7,10 +7,14 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { Announcement } from '../../core/api.models';
 import { AnnouncementsService } from '../../core/announcements.service';
 import { NotifyService } from '../../core/notify.service';
+import { todayIst } from '../../shared/dates';
 import { AnnouncementDialogComponent, AnnouncementDialogData } from './announcement-dialog.component';
 
+// Always in the future, so the form's "not before today" rule never makes the fixture invalid.
+const futureEnd = `${Number(todayIst().slice(0, 4)) + 1}-12-01`;
+
 const existing: Announcement = {
-  id: 9, title: 'Old title', body: 'Old text', isPinned: true, expiresOn: '2026-12-01', isExpired: false,
+  id: 9, title: 'Old title', body: 'Old text', isPinned: true, expiresOn: futureEnd, isExpired: false,
   createdBy: 'Priya Shah', createdAtUtc: '2026-11-03T04:00:00Z', updatedAtUtc: '2026-11-03T04:00:00Z'
 };
 
@@ -114,7 +118,7 @@ describe('AnnouncementDialogComponent', () => {
     type(f, '#an-title', 'New title');
     submit(f);
 
-    expect(api.update).toHaveBeenCalledWith(9, { title: 'New title', body: 'Old text', isPinned: true, expiresOn: '2026-12-01' });
+    expect(api.update).toHaveBeenCalledWith(9, { title: 'New title', body: 'Old text', isPinned: true, expiresOn: futureEnd });
     expect(notify.success).toHaveBeenCalledWith('Saved');
     expect(ref.close).toHaveBeenCalledWith('saved');
   });
