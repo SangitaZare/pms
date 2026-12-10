@@ -1,5 +1,10 @@
 # PMS: Attendance, Leave and Company Calendar
 
+[![CI](https://github.com/SangitaZare/pms/actions/workflows/ci.yml/badge.svg)](https://github.com/SangitaZare/pms/actions/workflows/ci.yml)
+![.NET 10](https://img.shields.io/badge/.NET-10-512BD4)
+![Angular 21](https://img.shields.io/badge/Angular-21-DD0031)
+![SQL Server](https://img.shields.io/badge/SQL%20Server-EF%20Core%2010-CC2927)
+
 PMS is a web app for a mid-sized company to track **attendance**, manage **leave**, and share a **company calendar**. Employees check
 in, take breaks and check out; HR approve leave and keep the records right; the Admin controls the company rules.
 
@@ -7,6 +12,20 @@ in, take breaks and check out; HR approve leave and keep the records right; the 
 - **Frontend:** Angular 21 with Angular Material, FullCalendar for the calendar.
 - **Status:** the core product (Phase 1) is complete, plus several extras listed under [What is built](#what-is-built). Nothing here has run
   in production yet; see [Not built yet](#not-built-yet-and-known-limits).
+
+![HR dashboard: today's attendance at a glance and pending leave requests to approve](docs/screenshots/hr-dashboard.png)
+
+| Employee timesheet | Company calendar |
+|---|---|
+| ![Monthly timesheet with Full Day, Short Day, On Leave and Missed Checkout statuses](docs/screenshots/employee-timesheet.png) | ![Month calendar with a holiday, a birthday and the employee's own leave](docs/screenshots/calendar.png) |
+
+<sub>Screenshots use the seeded demo data; the people are fictional.</sub>
+
+## Problem it solves
+
+Without a shared system, attendance, leave balances and the holiday list live in separate spreadsheets and chat messages, and HR
+spend their time reconciling them. PMS puts check-in, leave and the calendar in one place, applies the company's rules the same way
+for everyone (day status, late marks, leave quotas), and keeps an audit trail of every correction.
 
 ## Technology
 
@@ -35,8 +54,9 @@ in, take breaks and check out; HR approve leave and keep the records right; the 
 8. [How it is built](#how-it-is-built)
 9. [API overview](#api-overview)
 10. [Security](#security)
-11. [Not built yet, and known limits](#not-built-yet-and-known-limits)
-12. [Working on the project](#working-on-the-project)
+11. [Design decisions](#design-decisions)
+12. [Not built yet, and known limits](#not-built-yet-and-known-limits)
+13. [Working on the project](#working-on-the-project)
 
 ---
 
@@ -151,6 +171,16 @@ Development, supply these (as environment variables, for example `Jwt__Key`):
 
 Other defaults: access tokens last 30 minutes, refresh tokens 7 days (they rotate), and sign-in is rate-limited.
 
+To use your own values on your computer instead of the ones in `appsettings.Development.json`, keep them out of the repository with
+.NET user secrets:
+
+```bash
+cd backend/src/Pms.Api
+dotnet user-secrets init                     # once: adds a UserSecretsId to Pms.Api.csproj
+dotnet user-secrets set "Jwt:Key" "<random string, at least 32 characters>"
+dotnet user-secrets set "ConnectionStrings:Default" "Server=.\SQLEXPRESS;Database=PmsDb;Trusted_Connection=True;TrustServerCertificate=True"
+```
+
 **Company rules** (work hours, break limits, late-arrival time, leave quotas) are not in config files. The Admin changes them in the app,
 under **Settings**.
 
@@ -179,8 +209,8 @@ end to end in the author's environment, so try it before relying on it.
 
 | What | How | Size |
 |---|---|---|
-| **Backend unit tests** | `dotnet test` from `backend/` | 616 tests, in-memory database, no SQL Server needed |
-| **Frontend unit tests** | `npx ng test --watch=false` from `frontend/` | 177 tests |
+| **Backend unit tests** | `dotnet test` from `backend/` | 631 tests, in-memory database, no SQL Server needed |
+| **Frontend unit tests** | `npx ng test --watch=false` from `frontend/` | 197 tests |
 | **Production build** | `npx ng build` from `frontend/` | |
 | **API acceptance checklist** | `docs/SWAGGER-TEST-CHECKLIST.md`, done by hand in Swagger UI | 251 checks, each with an ID |
 | **Continuous integration** | `.github/workflows/ci.yml` runs the backend build and tests, then the frontend install, tests and build, on every push to `main` and every pull request | |
@@ -191,6 +221,19 @@ edge cases), and the screens are tested with their services mocked.
 ---
 
 ## How it is built
+
+```mermaid
+flowchart LR
+    UI["Angular 21 app<br/>(Material, FullCalendar)"] -- "HTTPS /api + JWT" --> API
+    subgraph Backend["ASP.NET Core 10"]
+        API["Pms.Api<br/>controllers, auth, rate limits"] --> APP["Pms.Application<br/>interfaces, DTOs, validators"]
+        API --> INF["Pms.Infrastructure<br/>EF Core, Identity, services,<br/>missed-checkout job"]
+        INF --> APP
+        APP --> DOM["Pms.Domain<br/>entities, business rules"]
+        INF --> DOM
+    end
+    INF --> DB[("SQL Server")]
+```
 
 ### Backend (`backend/`)
 Clean architecture in four projects, each depending only on the ones below it:
@@ -259,6 +302,18 @@ Everything is under `/api`, and every endpoint except sign-in needs a token. Swa
 - **Rate limiting** on sign-in, CORS limited to configured origins, HTTPS redirection and HSTS outside Development.
 - Secrets are not in the repository: the JWT key and database password come from configuration, and Swagger is Development-only.
 - CSV exports neutralise text that spreadsheets would run as formulas.
+
+---
+
+## Design decisions
+
+- **Business rules live in `Pms.Domain` with no database code**, so day status, late marks and working-day counts are plain functions
+  that the 631 backend tests check directly, without SQL Server.
+- **A late mark is stored at check-in, not calculated when read.** If the Admin later changes the late-arrival time, past days keep
+  the mark they had; it is only worked out again if HR correct that check-in.
+- **Row versions (optimistic concurrency)** on attendance days, leave requests and correction requests, so two HR users approving or
+  correcting the same record at once cannot silently overwrite each other.
+- **Times are stored in UTC and shown in IST**, so reports and the midnight missed-checkout job do not depend on the server's time zone.
 
 ---
 
