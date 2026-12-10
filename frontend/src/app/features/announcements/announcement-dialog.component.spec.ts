@@ -123,6 +123,17 @@ describe('AnnouncementDialogComponent', () => {
     expect(ref.close).toHaveBeenCalledWith('saved');
   });
 
+  it('lets HR fix the text of an announcement that has already expired, keeping its old end date', () => {
+    const expired: Announcement = { ...existing, expiresOn: '2020-01-31', isExpired: true };
+    const f = open({ announcement: expired });
+
+    type(f, '#an-title', 'Corrected title');
+    submit(f);
+
+    expect(api.update).toHaveBeenCalledWith(9, { title: 'Corrected title', body: 'Old text', isPinned: true, expiresOn: '2020-01-31' });
+    expect(ref.close).toHaveBeenCalledWith('saved');
+  });
+
   it('can clear the end date', () => {
     const f = open({ announcement: existing });
 

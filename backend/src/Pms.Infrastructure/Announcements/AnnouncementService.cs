@@ -40,6 +40,7 @@ public class AnnouncementService(
 
     public async Task<AnnouncementDto> CreateAsync(SaveAnnouncementRequest request, CancellationToken ct = default)
     {
+        EnsureLastDayNotInPast(request.ExpiresOn, current: null);
         var announcement = new Announcement { CreatedByEmployeeId = caller.EmployeeId };
         Apply(announcement, request);
         db.Announcements.Add(announcement);
@@ -58,6 +59,7 @@ public class AnnouncementService(
         var announcement = await db.Announcements.SingleOrDefaultAsync(a => a.Id == id, ct)
             ?? throw new NotFoundException("Announcement not found.");
 
+        EnsureLastDayNotInPast(request.ExpiresOn, current: announcement.ExpiresOn);
         Apply(announcement, request);
         await db.SaveChangesAsync(ct);
         return await ToDtoAsync(announcement, ct);
@@ -74,6 +76,14 @@ public class AnnouncementService(
     }
 
     // ---------- helpers ----------
+
+    // Today counts: it is shown through the end of that day. A date already in the past is accepted only when it is the
+    // announcement's current end date, so HR can still fix the title or text of one that has expired.
+    private void EnsureLastDayNotInPast(DateOnly? requested, DateOnly? current)
+    {
+        if (requested is { } day && day < Today && day != current)
+            throw new ValidationAppException("expiresOn", "The last day shown cannot be in the past.");
+    }
 
     private static void Apply(Announcement announcement, SaveAnnouncementRequest request)
     {
