@@ -217,7 +217,7 @@ public class AnnouncementTests : TestWorld
 
     // ---------- validation ----------
 
-    private SaveAnnouncementRequestValidator Validator => new(Clock);
+    private SaveAnnouncementRequestValidator Validator => new();
 
     [Theory]
     [InlineData("", false)]
@@ -247,21 +247,49 @@ public class AnnouncementTests : TestWorld
     }
 
     [Fact]
-    public void The_last_day_may_be_today_or_later_or_empty_but_not_in_the_past()
+    public void The_last_day_may_be_empty_but_not_after_2100()
     {
         Validator.TestValidate(Post(expires: null)).ShouldNotHaveValidationErrorFor(x => x.ExpiresOn);
         Validator.TestValidate(Post(expires: D(3))).ShouldNotHaveValidationErrorFor(x => x.ExpiresOn);
-        Validator.TestValidate(Post(expires: D(2))).ShouldHaveValidationErrorFor(x => x.ExpiresOn).WithErrorMessage("The last day shown cannot be in the past.");
         Validator.TestValidate(Post(expires: new DateOnly(2101, 1, 1))).ShouldHaveValidationErrorFor(x => x.ExpiresOn);
     }
 
+    // ---------- the last day and the past (judged by the service, which knows the stored date) ----------
+
     [Fact]
-    public void Today_is_judged_in_IST_not_UTC()
+    public async Task A_new_announcement_cannot_end_in_the_past_but_may_end_today()
+    {
+        await Service.CreateAsync(Post(expires: D(3)));
+        var ex = await Assert.ThrowsAsync<ValidationAppException>(() => Service.CreateAsync(Post(expires: D(2))));
+        Assert.Equal("The last day shown cannot be in the past.", ex.Errors["expiresOn"].Single());
+    }
+
+    [Fact]
+    public async Task An_expired_announcement_can_be_edited_while_keeping_its_old_end_date()
+    {
+        var expired = await AddRawAsync("Old news", expires: D(1));
+
+        var updated = await Service.UpdateAsync(expired.Id, Post("Corrected title", "Corrected text", expires: D(1)));
+
+        Assert.Equal("Corrected title", updated.Title);
+        Assert.Equal(D(1), updated.ExpiresOn);
+        Assert.True(updated.IsExpired);
+    }
+
+    [Fact]
+    public async Task An_expired_announcement_cannot_be_moved_to_a_different_past_date()
+    {
+        var expired = await AddRawAsync("Old news", expires: D(1));
+        await Assert.ThrowsAsync<ValidationAppException>(() => Service.UpdateAsync(expired.Id, Post("Old news", expires: D(2))));
+    }
+
+    [Fact]
+    public async Task Today_is_judged_in_IST_not_UTC()
     {
         Clock.SetIst(2026, 11, 4, 1, 0);   // still 3 Nov in UTC
 
-        Validator.TestValidate(Post(expires: D(4))).ShouldNotHaveValidationErrorFor(x => x.ExpiresOn);
-        Validator.TestValidate(Post(expires: D(3))).ShouldHaveValidationErrorFor(x => x.ExpiresOn);
+        await Service.CreateAsync(Post(expires: D(4)));
+        await Assert.ThrowsAsync<ValidationAppException>(() => Service.CreateAsync(Post(expires: D(3))));
     }
 
     [Theory]

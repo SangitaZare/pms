@@ -80,7 +80,9 @@ export class AnnouncementDialogComponent {
   protected readonly editing = !!this.data.announcement;
   protected readonly loading = signal(false);
   protected readonly error = signal<string | null>(null);
-  protected readonly minDate = fromIsoDate(todayIst());
+  // An announcement that has already expired keeps its old end date, so HR can still fix its title or text.
+  // Any other date has to be today or later.
+  protected readonly minDate = this.earlier(fromIsoDate(todayIst()), this.data.announcement?.expiresOn);
 
   protected readonly form = this.fb.group({
     title: this.fb.nonNullable.control(this.data.announcement?.title ?? '', [Validators.required, Validators.minLength(3), Validators.maxLength(100)]),
@@ -88,6 +90,11 @@ export class AnnouncementDialogComponent {
     expiresOn: this.fb.control<Date | null>(this.data.announcement?.expiresOn ? fromIsoDate(this.data.announcement.expiresOn) : null),
     isPinned: this.fb.nonNullable.control(this.data.announcement?.isPinned ?? false)
   });
+
+  private earlier(today: Date, existingEnd: string | null | undefined): Date {
+    const end = existingEnd ? fromIsoDate(existingEnd) : null;
+    return end && end < today ? end : today;
+  }
 
   protected readonly remaining = () => MAX_BODY - this.form.controls.body.value.length;
 
