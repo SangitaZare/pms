@@ -308,7 +308,7 @@ Everything is under `/api`, and every endpoint except sign-in needs a token. Swa
 ## Design decisions
 
 - **Business rules live in `Pms.Domain` with no database code**, so day status, late marks and working-day counts are plain functions
-  that the 631 backend tests check directly, without SQL Server.
+  that unit tests can check directly, without SQL Server.
 - **A late mark is stored at check-in, not calculated when read.** If the Admin later changes the late-arrival time, past days keep
   the mark they had; it is only worked out again if HR correct that check-in.
 - **Row versions (optimistic concurrency)** on attendance days, leave requests and correction requests, so two HR users approving or
